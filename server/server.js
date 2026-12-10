@@ -1,7 +1,9 @@
+const connecDB = require("./config/mongoDB");
 const app = require("./app");
 
 
-
-app.listen(process.env.PORT,()=>{
+connecDB().then(() => {
+  app.listen(process.env.PORT, () => {
     console.log("server is listening on port 3000");
-})
+  });
+});
