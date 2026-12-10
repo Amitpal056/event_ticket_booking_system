@@ -1,0 +1,146 @@
+
+const request = require("supertest");
+const mongoose = require("mongoose");
+const { MongoMemoryServer } = require("mongodb-memory-server");
+const bcrypt = require("bcryptjs");
+
+const app = require("../app");
+const User = require("../models/User");
+
+let mongoServer;
+
+beforeAll(async () => {
+  mongoServer = await MongoMemoryServer.create();
+
+  await mongoose.connect(mongoServer.getUri());
+});
+
+afterEach(async () => {
+  await User.deleteMany({});
+});
+
+afterAll(async () => {
+  await mongoose.disconnect();
+  await mongoServer.stop();
+});
+
+describe("POST /api/auth/signup", () => {
+
+  const validUser = {
+    name: "Amit Pal",
+    email: "amit@example.com",
+    password: "Amit@12345",
+  };
+
+  // TEST 1: Successful registration
+  test("should register a new user successfully", async () => {
+    const response = await request(app)
+      .post("/api/auth/signup")
+      .send(validUser);
+
+    expect(response.statusCode).toBe(201);
+
+    expect(response.body.message).toBe(
+      "User registered successfully"
+    );
+
+    expect(response.body.user).toHaveProperty("id");
+    expect(response.body.user.name).toBe(validUser.name);
+    expect(response.body.user.email).toBe(validUser.email);
+  });
+
+  // TEST 2: Missing fields
+  test("should reject registration if required fields are missing", async () => {
+    const response = await request(app)
+      .post("/api/auth/signup")
+      .send({
+        name: "Amit Pal",
+        email: "amit@example.com",
+      });
+
+    expect(response.statusCode).toBe(400);
+  });
+
+  // TEST 3: Invalid email
+  test("should reject an invalid email address", async () => {
+    const response = await request(app)
+      .post("/api/auth/signup")
+      .send({
+        ...validUser,
+        email: "amit-invalid-email",
+      });
+
+    expect(response.statusCode).toBe(400);
+  });
+
+  // TEST 4: Weak password
+  test("should reject a password shorter than 8 characters", async () => {
+    const response = await request(app)
+      .post("/api/auth/signup")
+      .send({
+        ...validUser,
+        password: "12345",
+      });
+
+    expect(response.statusCode).toBe(400);
+  });
+
+  // TEST 5: Duplicate email
+  test("should reject registration if email already exists", async () => {
+    await User.create(validUser);
+
+    const response = await request(app)
+      .post("/api/auth/signup")
+      .send(validUser);
+
+    expect(response.statusCode).toBe(409);
+  });
+
+  // TEST 6: Password hashing
+  test("should store the password in hashed format", async () => {
+    await request(app)
+      .post("/api/auth/signup")
+      .send(validUser);
+
+    const savedUser = await User.findOne({
+      email: validUser.email,
+    });
+
+    expect(savedUser).not.toBeNull();
+    expect(savedUser.password).not.toBe(validUser.password);
+
+    const isPasswordCorrect = await bcrypt.compare(
+      validUser.password,
+      savedUser.password
+    );
+
+    expect(isPasswordCorrect).toBe(true);
+  });
+
+  // TEST 7: Password must not be returned
+  test("should not expose password in the response", async () => {
+    const response = await request(app)
+      .post("/api/auth/signup")
+      .send(validUser);
+
+    expect(response.body.user).not.toHaveProperty("password");
+  });
+
+  // TEST 8: Normalize email
+  test("should store email in lowercase and trim whitespace", async () => {
+    await request(app)
+      .post("/api/auth/signup")
+      .send({
+        ...validUser,
+        email: "  AMIT@EXAMPLE.COM  ",
+      });
+
+    const savedUser = await User.findOne({
+      email: "amit@example.com",
+    });
+
+    expect(savedUser).not.toBeNull();
+    expect(savedUser.email).toBe("amit@example.com");
+  });
+
+});
