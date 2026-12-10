@@ -4,7 +4,7 @@ const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const login = (userData) => {
     setUser(userData);
   };
@@ -20,7 +20,7 @@ export const AuthProvider = ({ children }) => {
       setUser(null);
     }
   }
-    const checkAuth = async () => {
+    /*const checkAuth = async () => {
       try {
         const response = await fetch("http://localhost:3000/auth/me", {
           method: "GET",
@@ -44,7 +44,7 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     checkAuth();
   }, []);
-
+*/
 
   return (
     <AuthContext.Provider value={{ login, logout, user, loading }}>

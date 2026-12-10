@@ -8,7 +8,7 @@ const ProtectedRoute = () => {
     return <h2>Checking Authentication...</h2>;
   }
   if (!user) {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/homepage" replace />;
   }
   return <Outlet />;
 };
