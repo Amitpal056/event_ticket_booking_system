@@ -1,0 +1,177 @@
+import React, { useState } from "react";
+
+const LoginSignUp = () => {
+    // state for changing the signUp/login interface 
+    const [isSignUp, setIsSignUp] = useState(false);
+
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-gray-100 p-4">
+
+      <div className="relative w-full max-w-5xl min-h-[650px] bg-white rounded-2xl shadow-2xl overflow-hidden">
+
+        {/* SIGN IN FORM */}
+        <div
+          className={`absolute top-0 left-0 w-full md:w-1/2 h-full flex items-center justify-center p-8 md:p-12 transition-all duration-700
+          ${isSignUp ? "opacity-0 pointer-events-none" : "opacity-100 z-10"}`}
+        >
+          <form
+            onSubmit={()=>{}}
+            className="w-full max-w-md flex flex-col items-center"
+          >
+            <h1 className="text-4xl md:text-5xl font-extrabold mb-8">
+              Sign in
+            </h1>
+
+            <input
+              type="email"
+              placeholder="Email"
+              required
+              className="w-full bg-gray-100 px-6 py-4 mb-5 outline-none focus:ring-2 focus:ring-orange-400"
+            />
+
+            <input
+              type="password"
+              placeholder="Password"
+              required
+              className="w-full bg-gray-100 px-6 py-4 mb-6 outline-none focus:ring-2 focus:ring-orange-400"
+            />
+
+            <button
+              type="button"
+              className="text-gray-600 text-lg hover:text-red-500 mb-6"
+            >
+              Forgot your password?
+            </button>
+
+            <button
+              type="submit"
+              className="bg-gradient-to-r from-orange-500 to-red-500 text-white font-bold px-16 py-4 rounded-full hover:scale-105 transition-transform"
+            >
+              SIGN IN
+            </button>
+          </form>
+        </div>
+
+        {/* SIGN UP FORM */}
+        <div
+          className={`absolute top-0 right-0 w-full md:w-1/2 h-full flex items-center justify-center p-8 md:p-12 transition-all duration-700
+          ${isSignUp ? "opacity-100 z-10" : "opacity-0 pointer-events-none"}`}
+        >
+          <form
+            onSubmit={()=>{}}
+            className="w-full max-w-md flex flex-col items-center"
+          >
+            <h1 className="text-4xl md:text-5xl font-extrabold mb-8">
+              Create Account
+            </h1>
+
+            <input
+              type="text"
+              placeholder="Full Name"
+              required
+              className="w-full bg-gray-100 px-6 py-4 mb-4 outline-none focus:ring-2 focus:ring-orange-400"
+            />
+
+            <input
+              type="email"
+              placeholder="Email"
+              required
+              className="w-full bg-gray-100 px-6 py-4 mb-4 outline-none focus:ring-2 focus:ring-orange-400"
+            />
+
+            <input
+              type="password"
+              placeholder="Password"
+              required
+              minLength={8}
+              className="w-full bg-gray-100 px-6 py-4 mb-4 outline-none focus:ring-2 focus:ring-orange-400"
+            />
+
+            <input
+              type="password"
+              placeholder="Confirm Password"
+              required
+              minLength={8}
+              className="w-full bg-gray-100 px-6 py-4 mb-6 outline-none focus:ring-2 focus:ring-orange-400"
+            />
+
+            <button
+              type="submit"
+              className="bg-gradient-to-r from-orange-500 to-red-500 text-white font-bold px-16 py-4 rounded-full hover:scale-105 transition-transform"
+            >
+              SIGN UP
+            </button>
+          </form>
+        </div>
+
+        {/* SLIDING OVERLAY */}
+        <div
+          className={`hidden md:flex absolute top-0 left-1/2 w-1/2 h-full z-20
+          bg-gradient-to-br from-red-500 to-pink-500
+          items-center justify-center text-white text-center
+          transition-transform duration-700 ease-in-out
+          ${isSignUp ? "-translate-x-full" : "translate-x-0"}`}
+        >
+          <div className="px-10 lg:px-16 flex flex-col items-center">
+
+            {!isSignUp ? (
+              <>
+                <h1 className="text-4xl md:text-5xl font-extrabold mb-8">
+                  Hello, Friend!
+                </h1>
+
+                <p className="text-lg md:text-xl leading-relaxed mb-12">
+                  Enter your personal details and start
+                  your journey with us
+                </p>
+
+                <button
+                  onClick={() => setIsSignUp(true)}
+                  className="border-2 border-white rounded-full px-16 py-4 font-bold hover:bg-white hover:text-red-500 transition"
+                >
+                  SIGN UP
+                </button>
+              </>
+            ) : (
+              <>
+                <h1 className="text-4xl md:text-5xl font-extrabold mb-8">
+                  Welcome Back!
+                </h1>
+
+                <p className="text-lg md:text-xl leading-relaxed mb-12">
+                  Already have an account?
+                  Sign in and continue your journey with us.
+                </p>
+
+                <button
+                  onClick={() => setIsSignUp(false)}
+                  className="border-2 border-white rounded-full px-16 py-4 font-bold hover:bg-white hover:text-red-500 transition"
+                >
+                  SIGN IN
+                </button>
+              </>
+            )}
+
+          </div>
+        </div>
+
+        {/* MOBILE SWITCH BUTTON */}
+        <div className="md:hidden absolute bottom-3 left-0 w-full z-30 text-center">
+          <button
+            onClick={() => setIsSignUp(!isSignUp)}
+            className="text-red-500 font-semibold underline"
+          >
+            {isSignUp
+              ? "Already have an account? Sign in"
+              : "New here? Create an account"}
+          </button>
+        </div>
+
+      </div>
+    </div>
+  );
+};
+
+
+export default LoginSignUp
