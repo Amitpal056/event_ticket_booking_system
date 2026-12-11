@@ -8,12 +8,13 @@ const LoginSignUp = () => {
   const [showPass, setShowpass] = useState(false);
   const [samePass, setSamepass] = useState(true);
   const navigate = useNavigate();
-  const { user } = useAuth();
- useEffect(()=>{
-  if(user){
-  navigate("/homepage",{replace : true})
- }
- })
+  const { user, login } = useAuth();
+
+  useEffect(() => {
+    if (user) {
+      navigate("/homepage", { replace: true });
+    }
+  });
   // state for changing the signUp/login interface--
   const [isSignUp, setIsSignUp] = useState(false);
 
@@ -26,7 +27,7 @@ const LoginSignUp = () => {
         {
           method: "POST",
           body: JSON.stringify(user),
-          credentials : "include",
+          credentials: "include",
           headers: {
             "Content-Type": "application/json",
           },
@@ -40,18 +41,20 @@ const LoginSignUp = () => {
         throw new Error(data.message || "Something went wrong");
       }
 
-      if(!data.success){
-        return alert(data.message)
+      if (data.success) {
+        alert(data.message);
+        login(data.user);
+        return;
       }
 
-      alert(data.message)
+      alert(data.message);
     } catch (error) {
-      console.error(error.message);
+      alert(error.message);
     }
   };
 
   // api for signIn user --
-   const signIn = async (user) => {
+  const signIn = async (user) => {
     try {
       //fetching api --
       const response = await fetch(
@@ -59,7 +62,7 @@ const LoginSignUp = () => {
         {
           method: "POST",
           body: JSON.stringify(user),
-          credentials : "include",
+          credentials: "include",
           headers: {
             "Content-Type": "application/json",
           },
@@ -73,13 +76,15 @@ const LoginSignUp = () => {
         throw new Error(data.message || "Something went wrong");
       }
 
-      if(!data.success){
-        return alert(data.message)
+      if (data.success) {
+        alert(data.message);
+        login(data.user);
+        return;
       }
 
-      alert(data.message)
+      alert(data.message);
     } catch (error) {
-      console.error(error.message);
+      alert(error.message);
     }
   };
 
@@ -92,7 +97,6 @@ const LoginSignUp = () => {
     };
 
     await signIn(user);
-    
   };
 
   //handles the data of user signup ----
