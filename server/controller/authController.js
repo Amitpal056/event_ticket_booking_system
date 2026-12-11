@@ -71,10 +71,23 @@ const userAuth = async (req, res) => {
 
 const userLogout = (req,res) => {
   try{
-    req.cookies
+    res.clearCookie('token',{
+      httpOnly : true,
+      secure : process.env.ENVIRONMENT !== "development",
+      sameSite : "lax",
+      path : '/'
+    })
+
+    return res.status(200).json({
+      success : true,
+      message : "User logged out"
+    })
   }catch(error){
-    
+    return res.status(500).json({
+      success : false,
+      message : "Please try again"
+    })
   }
 }
 
-module.exports = { userSignup, userSignin, userAuth };
+module.exports = { userSignup, userSignin, userAuth, userLogout };

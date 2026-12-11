@@ -11,9 +11,9 @@ export const AuthProvider = ({ children }) => {
 
   const logout = async () => {
     try {
-      await fetch(`${import.meta.env.VITE_API_URL}/logout`, {
+      await fetch(`${import.meta.env.VITE_API_URL}/auth/logout`, {
         credentials: "include",
-        method: "POST",
+        method: "GET",
       });
       setUser(null);
     } finally {

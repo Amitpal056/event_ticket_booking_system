@@ -26,9 +26,7 @@ const eventRoute = require("./routes/eventRoute");
 
 //routes
 
-app.use("/api/auth", authRoute);
-// Keep the original paths working for the existing client configuration.
 app.use("/auth", authRoute);
-app.use("/api/events", eventRoute);
+app.use("/events", eventRoute);
 
 module.exports = app;
