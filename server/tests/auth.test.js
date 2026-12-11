@@ -2,7 +2,7 @@
 const request = require("supertest");
 const mongoose = require("mongoose");
 const { MongoMemoryServer } = require("mongodb-memory-server");
-const bcrypt = require("bcryptjs");
+const bcrypt = require("bcrypt");
 
 const app = require("../app");
 const User = require("../models/User");
@@ -24,7 +24,7 @@ afterAll(async () => {
   await mongoServer.stop();
 });
 
-describe("POST /api/auth/signup", () => {
+describe("POST /api/auth/register", () => {
 
   const validUser = {
     name: "Amit Pal",
@@ -35,7 +35,7 @@ describe("POST /api/auth/signup", () => {
   // TEST 1: Successful registration
   test("should register a new user successfully", async () => {
     const response = await request(app)
-      .post("/api/auth/signup")
+      .post("/api/auth/register")
       .send(validUser);
 
     expect(response.statusCode).toBe(201);
@@ -52,7 +52,7 @@ describe("POST /api/auth/signup", () => {
   // TEST 2: Missing fields
   test("should reject registration if required fields are missing", async () => {
     const response = await request(app)
-      .post("/api/auth/signup")
+      .post("/api/auth/register")
       .send({
         name: "Amit Pal",
         email: "amit@example.com",
@@ -64,7 +64,7 @@ describe("POST /api/auth/signup", () => {
   // TEST 3: Invalid email
   test("should reject an invalid email address", async () => {
     const response = await request(app)
-      .post("/api/auth/signup")
+      .post("/api/auth/register")
       .send({
         ...validUser,
         email: "amit-invalid-email",
@@ -76,7 +76,7 @@ describe("POST /api/auth/signup", () => {
   // TEST 4: Weak password
   test("should reject a password shorter than 8 characters", async () => {
     const response = await request(app)
-      .post("/api/auth/signup")
+      .post("/api/auth/register")
       .send({
         ...validUser,
         password: "12345",
@@ -90,7 +90,7 @@ describe("POST /api/auth/signup", () => {
     await User.create(validUser);
 
     const response = await request(app)
-      .post("/api/auth/signup")
+      .post("/api/auth/register")
       .send(validUser);
 
     expect(response.statusCode).toBe(409);
@@ -99,7 +99,7 @@ describe("POST /api/auth/signup", () => {
   // TEST 6: Password hashing
   test("should store the password in hashed format", async () => {
     await request(app)
-      .post("/api/auth/signup")
+      .post("/api/auth/register")
       .send(validUser);
 
     const savedUser = await User.findOne({
@@ -120,7 +120,7 @@ describe("POST /api/auth/signup", () => {
   // TEST 7: Password must not be returned
   test("should not expose password in the response", async () => {
     const response = await request(app)
-      .post("/api/auth/signup")
+      .post("/api/auth/register")
       .send(validUser);
 
     expect(response.body.user).not.toHaveProperty("password");
@@ -129,7 +129,7 @@ describe("POST /api/auth/signup", () => {
   // TEST 8: Normalize email
   test("should store email in lowercase and trim whitespace", async () => {
     await request(app)
-      .post("/api/auth/signup")
+      .post("/api/auth/register")
       .send({
         ...validUser,
         email: "  AMIT@EXAMPLE.COM  ",
