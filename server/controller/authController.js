@@ -69,4 +69,12 @@ const userAuth = async (req, res) => {
   }
 };
 
+const userLogout = (req,res) => {
+  try{
+    req.cookies
+  }catch(error){
+    
+  }
+}
+
 module.exports = { userSignup, userSignin, userAuth };

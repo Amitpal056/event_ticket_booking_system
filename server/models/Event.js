@@ -2,12 +2,43 @@ const mongoose = require("mongoose");
 
 const eventSchema = new mongoose.Schema(
   {
-    name: { type: String, required: true, trim: true },
-    venue: { type: String, required: true, trim: true },
-    category: { type: String, required: true, trim: true },
-    date: { type: Date, required: true },
-    price: { type: Number, required: true, min: 0 },
-    description: { type: String, trim: true, default: "" },
+    eventCode: {
+      type: String,
+      unique : true
+    },
+    name: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    venue: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    category: {
+      type: String,
+      enum : ["concert","conference","sports","theatre"],
+      required: true,
+      trim: true,
+    },
+    date: {
+      type: Date,
+      required: true,
+    },
+    price: {
+      type: Number,
+      required: true,
+      min: 0,
+    },
+    seats : {
+      type : Number,
+      min : 1
+    },
+    booking :[{
+      type : mongoose.Schema.Types.ObjectId,
+      ref : "Booking"
+  }]
   },
   { timestamps: true },
 );
