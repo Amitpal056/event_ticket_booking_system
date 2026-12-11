@@ -1,0 +1,195 @@
+const mongoose = require("mongoose");
+const Event = require("../models/Event");
+
+const eventFields = [
+  "name",
+  "venue",
+  "category",
+  "date",
+  "price",
+  "description",
+];
+const validateEvent = (body, partial = false) => {
+  const fields =
+    partial ?
+      eventFields.filter((field) => body[field] !== undefined)
+    : eventFields;
+  if (
+    !partial &&
+    eventFields.slice(0, 5).some((field) => body[field] === undefined)
+  )
+    return "Name, venue, category, date, and price are required";
+  if (
+    fields.includes("name") &&
+    (typeof body.name !== "string" || !body.name.trim())
+  )
+    return "Name must be a non-empty string";
+  if (
+    fields.includes("venue") &&
+    (typeof body.venue !== "string" || !body.venue.trim())
+  )
+    return "Venue must be a non-empty string";
+  if (
+    fields.includes("category") &&
+    (typeof body.category !== "string" || !body.category.trim())
+  )
+    return "Category must be a non-empty string";
+  if (
+    fields.includes("date") &&
+    (Number.isNaN(Date.parse(body.date)) || typeof body.date !== "string")
+  )
+    return "Date must be a valid date";
+  if (
+    fields.includes("price") &&
+    (!Number.isFinite(Number(body.price)) || Number(body.price) < 0)
+  )
+    return "Price must be a non-negative number";
+  if (fields.includes("description") && typeof body.description !== "string")
+    return "Description must be a string";
+  return null;
+};
+
+const createEvent = async (req, res) => {
+  const validationError = validateEvent(req.body);
+  if (validationError)
+    return res.status(400).json({ success: false, message: validationError });
+  try {
+    const event = await Event.create({
+      ...req.body,
+      name: req.body.name.trim(),
+      venue: req.body.venue.trim(),
+      category: req.body.category.trim(),
+      price: Number(req.body.price),
+    });
+    return res.status(201).json({ success: true, event });
+  } catch (error) {
+    return res.status(400).json({ success: false, message: error.message });
+  }
+};
+
+const listEvents = async (req, res) => {
+  try {
+    const events = await Event.find({ date: { $gte: new Date() } }).sort({
+      date: 1,
+    });
+    return res.json({ success: true, events });
+  } catch (error) {
+    return res
+      .status(500)
+      .json({ success: false, message: "Could not load events" });
+  }
+};
+
+const searchEvents = async (req, res) => {
+  try {
+    const filter = { date: { $gte: new Date() } };
+    for (const field of ["name", "venue", "category"]) {
+      if (req.query[field])
+        filter[field] = { $regex: req.query[field], $options: "i" };
+    }
+    const from = req.query.startDate || req.query.dateFrom;
+    const to = req.query.endDate || req.query.dateTo;
+    if (from && Number.isNaN(Date.parse(from)))
+      return res
+        .status(400)
+        .json({ success: false, message: "Invalid start date" });
+    if (to && Number.isNaN(Date.parse(to)))
+      return res
+        .status(400)
+        .json({ success: false, message: "Invalid end date" });
+    if (from) filter.date.$gte = new Date(from);
+    if (to) filter.date.$lte = new Date(to);
+    const minPrice = req.query.minPrice;
+    const maxPrice = req.query.maxPrice;
+    if (
+      (minPrice !== undefined &&
+        (!Number.isFinite(Number(minPrice)) || Number(minPrice) < 0)) ||
+      (maxPrice !== undefined &&
+        (!Number.isFinite(Number(maxPrice)) || Number(maxPrice) < 0))
+    ) {
+      return res
+        .status(400)
+        .json({
+          success: false,
+          message: "Price range must contain non-negative numbers",
+        });
+    }
+    if (minPrice !== undefined || maxPrice !== undefined) {
+      filter.price = {};
+      if (minPrice !== undefined) filter.price.$gte = Number(minPrice);
+      if (maxPrice !== undefined) filter.price.$lte = Number(maxPrice);
+    }
+    const events = await Event.find(filter).sort({ date: 1 });
+    return res.json({ success: true, events });
+  } catch (error) {
+    return res
+      .status(500)
+      .json({ success: false, message: "Could not search events" });
+  }
+};
+
+const updateEvent = async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id))
+    return res
+      .status(400)
+      .json({ success: false, message: "Invalid event id" });
+  const updates = Object.fromEntries(
+    eventFields
+      .filter((field) => req.body[field] !== undefined)
+      .map((field) => [field, req.body[field]]),
+  );
+  if (!Object.keys(updates).length)
+    return res
+      .status(400)
+      .json({
+        success: false,
+        message: "At least one event field is required",
+      });
+  const validationError = validateEvent(updates, true);
+  if (validationError)
+    return res.status(400).json({ success: false, message: validationError });
+  if (updates.name) updates.name = updates.name.trim();
+  if (updates.venue) updates.venue = updates.venue.trim();
+  if (updates.category) updates.category = updates.category.trim();
+  if (updates.price !== undefined) updates.price = Number(updates.price);
+  try {
+    const event = await Event.findByIdAndUpdate(req.params.id, updates, {
+      returnDocument: "after",
+      runValidators: true,
+    });
+    if (!event)
+      return res
+        .status(404)
+        .json({ success: false, message: "Event not found" });
+    return res.json({ success: true, event });
+  } catch (error) {
+    return res.status(400).json({ success: false, message: error.message });
+  }
+};
+
+const deleteEvent = async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id))
+    return res
+      .status(400)
+      .json({ success: false, message: "Invalid event id" });
+  try {
+    const event = await Event.findByIdAndDelete(req.params.id);
+    if (!event)
+      return res
+        .status(404)
+        .json({ success: false, message: "Event not found" });
+    return res.json({ success: true, message: "Event deleted successfully" });
+  } catch (error) {
+    return res
+      .status(500)
+      .json({ success: false, message: "Could not delete event" });
+  }
+};
+
+module.exports = {
+  createEvent,
+  listEvents,
+  searchEvents,
+  updateEvent,
+  deleteEvent,
+};

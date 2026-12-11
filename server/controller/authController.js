@@ -1,120 +1,72 @@
-const userModel = require("../models/User");
+const User = require("../models/User");
 const bcrypt = require("bcrypt");
 const generateToken = require("../utils/generateToken");
 
-//controller for user login
-
 const userSignin = async (req, res) => {
   try {
-    const user = await userModel.findOne({ email: req.body.email });
-    if (!user) {
-      return res.status(401).json({
-        success: false,
-        message: "Invalid username or password",
-      });
+    const email = typeof req.body.email === "string" ? req.body.email.trim().toLowerCase() : "";
+    const password = req.body.password;
+    if (!email || typeof password !== "string") {
+      return res.status(400).json({ success: false, message: "Email and password are required" });
     }
-
-    const result = await bcrypt.compare(req.body.password, user.password);
-    if (result) {
-      const userData = await user.toObject();
-      delete userData.password;
-      //generate token and set to client --
-      const token = generateToken(user._id, user.role);
-        res.cookie("token", token, {
-          httpOnly: true,
-          secure: process.env.ENVIRONMENT !== "development",
-          sameSite: "lax",
-          maxAge: 24 * 60 * 60 * 1000,
-        });
-      return res.status(200).json({
-        success: true,
-        message: "User logged in",
-        user: userData,
-      });
+    const user = await User.findOne({ email });
+    if (!user || !(await bcrypt.compare(password, user.password))) {
+      return res.status(401).json({ success: false, message: "Invalid username or password" });
     }
-    return res.status(401).json({
-      success: false,
-      message: "Invalid username or password",
+    const userData = user.toObject();
+    delete userData.password;
+    userData.id = user._id.toString();
+    res.cookie("token", generateToken(user._id, user.role), {
+      httpOnly: true, secure: process.env.ENVIRONMENT === "production", sameSite: "lax", maxAge: 86400000,
     });
+    return res.status(200).json({ success: true, message: "User logged in", user: userData });
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: "Internal server error! Please try again",
-    });
+    return res.status(500).json({ success: false, message: "Internal server error! Please try again" });
   }
 };
-
-// controller for user signup ---
 
 const userSignup = async (req, res) => {
   try {
-    const userExist = await userModel.findOne({ email: req.body.email });
-    if (userExist) {
-      return res.status(409).json({
-        success: false,
-        message: "User is already registered with this email",
-      });
+    const name = typeof req.body.name === "string" ? req.body.name.trim() :
+      (typeof req.body.fullname === "string" ? req.body.fullname.trim() : "");
+    const email = typeof req.body.email === "string" ? req.body.email.trim().toLowerCase() : "";
+    const password = req.body.password;
+    if (!name || !email || typeof password !== "string") {
+      return res.status(400).json({ success: false, message: "Name, email, and password are required" });
     }
-    const pass = req.body.password;
-    //password hashing for security purpose
-    const hashedPass = await bcrypt.hash(pass, 10);
-
-    //saving user in database---
-    const newUser = await userModel.create({
-      name: req.body.fullname,
-      email: req.body.email.trim().toLowerCase(),
-      password: hashedPass,
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({ success: false, message: "Please provide a valid email address" });
+    }
+    if (password.length < 8) {
+      return res.status(400).json({ success: false, message: "Password must be at least 8 characters" });
+    }
+    if (await User.findOne({ email })) {
+      return res.status(409).json({ success: false, message: "User is already registered with this email" });
+    }
+    const user = await User.create({ name, email, password: await bcrypt.hash(password, 10) });
+    const userData = user.toObject();
+    delete userData.password;
+    userData.id = user._id.toString();
+    res.cookie("token", generateToken(user._id, user.role), {
+      httpOnly: true, secure: process.env.ENVIRONMENT === "production", sameSite: "lax", maxAge: 86400000,
     });
-    //after successfully user saved
-    if (newUser) {
-      //generate token
-      const token = generateToken(newUser._id, newUser.role);
-      //setting cookies
-      if (token) {
-        res.cookie("token", token, {
-          httpOnly: true,
-          secure: process.env.ENVIRONMENT !== "development",
-          sameSite: "lax",
-          maxAge: 24 * 60 * 60 * 1000,
-        });
-      }
-      const user = { name: req.body.fullname, email: req.body.email };
-      return res.status(201).json({
-        success: true,
-        message: "User registration successfull",
-        user: user,
-      });
-    }
-    return res.status();
+    return res.status(201).json({ success: true, message: "User registered successfully", user: userData });
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: "Internal server error. Please try again",
-    });
+    if (error.code === 11000) {
+      return res.status(409).json({ success: false, message: "User is already registered with this email" });
+    }
+    return res.status(500).json({ success: false, message: "Internal server error. Please try again" });
   }
 };
 
-// controller for user authentication for procted routes
 const userAuth = async (req, res) => {
   try {
-    const user = await userModel.findById(req.user.userId).select('-password');
-    if(!user){
-        return res.json(401).json({
-            success : false,
-            message : "Unauthorized user"
-        })
-    }
-
-    return res.status(200).json({
-        success : true,
-        message : "Valid user",
-        user : user
-    })
+    const user = await User.findById(req.user.userId).select("-password");
+    if (!user) return res.status(401).json({ success: false, message: "Unauthorized user" });
+    return res.status(200).json({ success: true, message: "Valid user", user });
   } catch (error) {
-    return res.status(500).json({
-        success : false,
-        message : "Internal server error"
-    })
+    return res.status(500).json({ success: false, message: "Internal server error" });
   }
 };
+
 module.exports = { userSignup, userSignin, userAuth };

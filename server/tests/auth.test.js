@@ -3,6 +3,7 @@ const request = require("supertest");
 const mongoose = require("mongoose");
 const { MongoMemoryServer } = require("mongodb-memory-server");
 const bcrypt = require("bcrypt");
+const os = require("os");
 
 const app = require("../app");
 const User = require("../models/User");
@@ -10,10 +11,12 @@ const User = require("../models/User");
 let mongoServer;
 
 beforeAll(async () => {
-  mongoServer = await MongoMemoryServer.create();
+  // Pin a stable MongoDB release; the mongodb-memory-server default can move
+  // ahead of the MongoDB driver bundled with the installed Mongoose version.
+  mongoServer = await MongoMemoryServer.create({ binary: { version: "8.0.12" } });
 
-  await mongoose.connect(mongoServer.getUri());
-});
+  await mongoose.connect(mongoServer.getUri(), { runtimeAdapters: { os } });
+}, 60000);
 
 afterEach(async () => {
   await User.deleteMany({});
