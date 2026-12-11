@@ -1,4 +1,4 @@
-const userModel = require("../models/user");
+const userModel = require("../models/User");
 const bcrypt = require("bcrypt");
 const generateToken = require("../utils/generateToken");
 
@@ -18,7 +18,14 @@ const userSignin = async (req, res) => {
     if (result) {
       const userData = await user.toObject();
       delete userData.password;
-
+      //generate token and set to client --
+      const token = generateToken(user._id, user.role);
+        res.cookie("token", token, {
+          httpOnly: true,
+          secure: process.env.ENVIRONMENT !== "development",
+          sameSite: "lax",
+          maxAge: 24 * 60 * 60 * 1000,
+        });
       return res.status(200).json({
         success: true,
         message: "User logged in",
@@ -88,11 +95,26 @@ const userSignup = async (req, res) => {
 };
 
 // controller for user authentication for procted routes
-const userAuth = async (req,res) => {
-    try{
-
-    }catch(error){
-        
+const userAuth = async (req, res) => {
+  try {
+    const user = await userModel.findById(req.user.userId).select('-password');
+    if(!user){
+        return res.json(401).json({
+            success : false,
+            message : "Unauthorized user"
+        })
     }
-}
-module.exports = { userSignup, userSignin };
+
+    return res.status(200).json({
+        success : true,
+        message : "Valid user",
+        user : user
+    })
+  } catch (error) {
+    return res.status(500).json({
+        success : false,
+        message : "Internal server error"
+    })
+  }
+};
+module.exports = { userSignup, userSignin, userAuth };

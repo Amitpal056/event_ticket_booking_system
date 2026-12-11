@@ -1,7 +1,6 @@
 import React from 'react'
 
 const Homepage = () => {
-    console.log("working")
   return (
     <>
     <div>

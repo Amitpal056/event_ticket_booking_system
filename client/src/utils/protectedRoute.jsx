@@ -1,15 +1,17 @@
 import React from "react";
 import { useAuth } from "../context/AuthContext";
-import { Navigate, Outlet } from "react-router-dom";
+import { Navigate, Outlet, useNavigate } from "react-router-dom";
 
 const ProtectedRoute = () => {
+  const navigate = useNavigate();
   const { user, loading } = useAuth();
   if (loading) {
     return <h2>Checking Authentication...</h2>;
   }
   if (!user) {
-    return <Navigate to="/homepage" replace />;
+    return <Navigate to="/" replace />;
   }
+  
   return <Outlet />;
 };
 

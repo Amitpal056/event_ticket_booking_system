@@ -8,8 +8,12 @@ const LoginSignUp = () => {
   const [showPass, setShowpass] = useState(false);
   const [samePass, setSamepass] = useState(true);
   const navigate = useNavigate();
-  const { login } = useAuth();
-
+  const { user } = useAuth();
+ useEffect(()=>{
+  if(user){
+  navigate("/homepage",{replace : true})
+ }
+ })
   // state for changing the signUp/login interface--
   const [isSignUp, setIsSignUp] = useState(false);
 
@@ -22,6 +26,7 @@ const LoginSignUp = () => {
         {
           method: "POST",
           body: JSON.stringify(user),
+          credentials : "include",
           headers: {
             "Content-Type": "application/json",
           },
@@ -40,7 +45,6 @@ const LoginSignUp = () => {
       }
 
       alert(data.message)
-      await login(data.user);
     } catch (error) {
       console.error(error.message);
     }
@@ -55,6 +59,7 @@ const LoginSignUp = () => {
         {
           method: "POST",
           body: JSON.stringify(user),
+          credentials : "include",
           headers: {
             "Content-Type": "application/json",
           },
@@ -73,7 +78,6 @@ const LoginSignUp = () => {
       }
 
       alert(data.message)
-      await login(data.user);
     } catch (error) {
       console.error(error.message);
     }
@@ -88,7 +92,7 @@ const LoginSignUp = () => {
     };
 
     await signIn(user);
-    navigate("/homepage", replace);
+    
   };
 
   //handles the data of user signup ----
@@ -106,7 +110,6 @@ const LoginSignUp = () => {
       password: e.target.password.value,
     };
     await signUp(User);
-    navigate("/homepage", replace);
   };
 
   return (
