@@ -2,34 +2,111 @@ import React, { useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { replace, useNavigate } from "react-router-dom";
 import { Eye, EyeClosed } from "lucide-react";
+import { useEffect } from "react";
 
 const LoginSignUp = () => {
   const [showPass, setShowpass] = useState(false);
+  const [samePass, setSamepass] = useState(true);
   const navigate = useNavigate();
   const { login } = useAuth();
 
-  // state for changing the signUp/login interface
+  // state for changing the signUp/login interface--
   const [isSignUp, setIsSignUp] = useState(false);
 
-  // state for user signIn details
-  const [user, setUser] = useState();
-  // state for user signUp details
+  // api for signUp user --
+  const signUp = async (user) => {
+    try {
+      //fetching api --
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/auth/register`,
+        {
+          method: "POST",
+          body: JSON.stringify(user),
+          headers: {
+            "Content-Type": "application/json",
+          },
+        },
+      );
 
-  //handling the data of user login
+      //converting the data in readable format
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Something went wrong");
+      }
+
+      if(!data.success){
+        return alert(data.message)
+      }
+
+      alert(data.message)
+      await login(data.user);
+    } catch (error) {
+      console.error(error.message);
+    }
+  };
+
+  // api for signIn user --
+   const signIn = async (user) => {
+    try {
+      //fetching api --
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/auth/login`,
+        {
+          method: "POST",
+          body: JSON.stringify(user),
+          headers: {
+            "Content-Type": "application/json",
+          },
+        },
+      );
+
+      //converting the data in readable format
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Something went wrong");
+      }
+
+      if(!data.success){
+        return alert(data.message)
+      }
+
+      alert(data.message)
+      await login(data.user);
+    } catch (error) {
+      console.error(error.message);
+    }
+  };
+
+  //handling the data of user login---
   const loginHandler = async (e) => {
     e.preventDefault();
-    setUser({ email: e.target.email.value, password: e.target.password.value });
-    await login(loginUser);
+    const user = {
+      email: e.target.email.value,
+      password: e.target.password.value,
+    };
+
+    await signIn(user);
     navigate("/homepage", replace);
   };
 
+  //handles the data of user signup ----
   const signupHandler = async (e) => {
     e.preventDefault();
-    setUser({
+    if (e.target.pass1.value !== e.target.password.value) {
+      setSamepass(false);
+      return;
+    } else {
+      setSamepass(true);
+    }
+    const User = {
       fullname: e.target.fullname.value,
       email: e.target.email.value,
       password: e.target.password.value,
-    });
+    };
+    await signUp(User);
+    navigate("/homepage", replace);
   };
 
   return (
@@ -96,7 +173,7 @@ const LoginSignUp = () => {
             <button
               onClick={() => {}}
               type="submit"
-              className="bg-gradient-to-r from-orange-500 to-red-500 text-white font-bold px-16 py-4 rounded-full hover:scale-105 transition-transform"
+              className="bg-linear-to-r from-orange-500 to-red-500 text-white font-bold px-16 py-4 rounded-full hover:scale-105 transition-transform"
             >
               SIGN IN
             </button>
@@ -136,6 +213,7 @@ const LoginSignUp = () => {
                 type={showPass ? "text" : "password"}
                 placeholder="Password"
                 required
+                name="pass1"
                 minLength={8}
                 className="w-full bg-gray-100 px-6 py-4 mb-4 outline-none focus:ring-2 focus:ring-orange-400"
               />
@@ -161,15 +239,18 @@ const LoginSignUp = () => {
               }
             </div>
 
-            <div className="w-full relative">
+            <div className="w-full relative mb-6  ">
               <input
                 type={showPass ? "text" : "password"}
                 placeholder="Confirm Password"
                 required
                 name="password"
                 minLength={8}
-                className="w-full bg-gray-100 px-6 py-4 mb-6 outline-none focus:ring-2 focus:ring-orange-400"
+                className="w-full bg-gray-100 px-6 py-4  outline-none focus:ring-2 focus:ring-orange-400"
               />
+              {samePass ?
+                ""
+              : <p className="text-red-400 ">Password should be same</p>}
               {showPass ?
                 <Eye
                   onClick={() => {
@@ -194,7 +275,7 @@ const LoginSignUp = () => {
 
             <button
               type="submit"
-              className="bg-gradient-to-r from-orange-500 to-red-500 text-white font-bold px-16 py-4 rounded-full hover:scale-105 transition-transform"
+              className="bg-linear-to-r from-orange-500 to-red-500 text-white font-bold px-16 py-4 rounded-full hover:scale-105 transition-transform"
             >
               SIGN UP
             </button>
@@ -204,7 +285,7 @@ const LoginSignUp = () => {
         {/* SLIDING OVERLAY */}
         <div
           className={`hidden md:flex absolute top-0 left-1/2 w-1/2 h-full z-20
-          bg-gradient-to-br from-red-500 to-pink-500
+          bg-linear-to-br from-red-500 to-pink-500
           items-center justify-center text-white text-center
           transition-transform duration-700 ease-in-out
           ${isSignUp ? "-translate-x-full" : "translate-x-0"}`}
@@ -221,7 +302,10 @@ const LoginSignUp = () => {
                 </p>
 
                 <button
-                  onClick={() => {setIsSignUp(true); setShowpass(false)}}
+                  onClick={() => {
+                    setIsSignUp(true);
+                    setShowpass(false);
+                  }}
                   className="border-2 border-white rounded-full px-16 py-4 font-bold hover:bg-white hover:text-red-500 transition"
                 >
                   SIGN UP
@@ -238,7 +322,10 @@ const LoginSignUp = () => {
                 </p>
 
                 <button
-                  onClick={() => {setIsSignUp(false); setShowpass(false)}}
+                  onClick={() => {
+                    setIsSignUp(false);
+                    setShowpass(false);
+                  }}
                   className="border-2 border-white rounded-full px-16 py-4 font-bold hover:bg-white hover:text-red-500 transition"
                 >
                   SIGN IN
