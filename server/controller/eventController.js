@@ -2,13 +2,26 @@ const mongoose = require("mongoose");
 const eventModel = require("../models/Event");
 
 const eventFields = [
-  "name",
-  "venue",
-  "category",
-  "date",
-  "price",
-  "description",
+  "eventName",
+  "eventVenue",
+  "eventCategory",
+  "eventDate",
+  "eventPrice",
+  "eventCode",
+  "eventTime",
+  "eventSeats",
 ];
+const fieldMap = {
+  eventName: "name",
+  eventVenue: "venue",
+  eventCategory: "category",
+  eventDate: "date",
+  eventTime: "time",
+  eventPrice: "price",
+  eventSeats: "seats",
+  eventCode: "eventCode",
+};
+
 const validateEvent = (body, partial = false) => {
   const fields =
     partial ?
@@ -150,37 +163,61 @@ const searchEvents = async (req, res) => {
 };
 
 const updateEvent = async (req, res) => {
-  if (!mongoose.isValidObjectId(req.params.id))
+  if (!mongoose.isValidObjectId(req.params.id)) {
     return res
       .status(400)
       .json({ success: false, message: "Invalid event id" });
+  }
+
+  //map incoming req.body key
   const updates = Object.fromEntries(
-    eventFields
-      .filter((field) => req.body[field] !== undefined)
-      .map((field) => [field, req.body[field]]),
+    Object.entries(fieldMap)
+      .filter(([bodyKey]) => {
+        const val = req.body[bodyKey];
+        return val !== undefined && val !== null && String(val).trim() !== "";
+      })
+      .map(([bodyKey, dbKey]) => [dbKey, req.body[bodyKey]])
   );
-  if (!Object.keys(updates).length)
+
+  if (!Object.keys(updates).length) {
     return res.status(400).json({
       success: false,
       message: "At least one event field is required",
     });
+  }
+
+  // Validate using schema field name
   const validationError = validateEvent(updates, true);
-  if (validationError)
+  if (validationError) {
     return res.status(400).json({ success: false, message: validationError });
+  }
+
+  // format values to match mongoDB type
   if (updates.name) updates.name = updates.name.trim();
   if (updates.venue) updates.venue = updates.venue.trim();
-  if (updates.category) updates.category = updates.category.trim();
+  if (updates.category) updates.category = updates.category.trim().toLowerCase();
+  if (updates.eventCode) updates.eventCode = updates.eventCode.trim();
   if (updates.price !== undefined) updates.price = Number(updates.price);
+  if (updates.seats !== undefined) updates.seats = Number(updates.seats);
+  if (updates.date) updates.date = new Date(updates.date);
+
   try {
-    const event = await Event.findByIdAndUpdate(req.params.id, updates, {
-      returnDocument: "after",
-      runValidators: true,
-    });
-    if (!event)
+    const event = await eventModel.findByIdAndUpdate(
+      req.params.id,
+      { $set: updates },
+      {
+        returnDocument: "after",
+        runValidators: true,
+      }
+    );
+
+    if (!event) {
       return res
         .status(404)
         .json({ success: false, message: "Event not found" });
-    return res.json({ success: true, event });
+    }
+
+    return res.json({ success: true,message : "Event successfully updates", event });
   } catch (error) {
     return res.status(400).json({ success: false, message: error.message });
   }
@@ -197,7 +234,11 @@ const deleteEvent = async (req, res) => {
       return res
         .status(404)
         .json({ success: false, message: "Event not found" });
-    return res.json({ success: true, message: "Event deleted successfully", event });
+    return res.json({
+      success: true,
+      message: "Event deleted successfully",
+      event,
+    });
   } catch (error) {
     return res
       .status(500)

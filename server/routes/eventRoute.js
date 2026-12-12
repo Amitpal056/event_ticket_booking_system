@@ -10,8 +10,8 @@ const router = express.Router();
 router.use(authMiddleware);
 router.get("/search", searchEvents);
 router.get("/", listEvents);
-router.post("/",authMiddleware, adminMiddleware, createEvent);
+router.post("/", adminMiddleware, createEvent);
 router.put("/:id", adminMiddleware, updateEvent);
-router.delete("/:id", authMiddleware, adminMiddleware, deleteEvent);
+router.delete("/:id",adminMiddleware, deleteEvent);
 
 module.exports = router;
