@@ -42,6 +42,25 @@ const MyBookingsDrawer = ({ isOpen, onClose }) => {
     }
   };
 
+  const cancelBooking = async (id) => {
+    try {
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/:${id}/cancel`,
+        {
+          method: "POST",
+          credentials: "include"
+        },
+      );
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.message || "Something went wrong");
+      }
+
+    } catch (error) {
+      console.error(error.message);
+    }
+  };
+
   useEffect(()=>{
     fetchBooking();
   },[]);
@@ -88,12 +107,17 @@ const MyBookingsDrawer = ({ isOpen, onClose }) => {
                   >
                     {item.status.toUpperCase()}
                   </span>
-                  <button
+                  {item.status === "confirmed" ? <button
+                  onClick={()=>{
+                    if(window.confirm("Do you really want to cancel ?")){
+                      cancelBooking(item._id);
+                    }
+                  }}
                     type="button"
-                    className="px-2.5 py-1 rounded-md text-[10px] font-medium bg-slate-800 hover:bg-rose-500/20 text-slate-200 hover:text-rose-300 border border-slate-700 transition-colors duration-200 cursor-pointer"
+                    className="px-2.5 py-1 active:scale-95 active:opacity-75 rounded-md text-[10px] font-medium bg-slate-800 hover:bg-rose-500/20 text-slate-200 hover:text-rose-300 border border-slate-700 transition-colors duration-200 cursor-pointer"
                   >
                     Cancel Booking
-                  </button>
+                  </button> : ""}
                 </div>
               </div>
             )) : <p className="text-gray-500">No Bookings</p> }
