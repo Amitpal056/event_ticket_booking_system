@@ -6,8 +6,7 @@ const router = express.Router();
 
 
 router.use(authMiddleware);
-router.get("/mine", listMyBookings);
-router.post("/", createBooking);
-router.delete("/:id", cancelBooking);
+router.get("/me", listMyBookings);
+router.delete("/:id/cancel", cancelBooking);
 
 module.exports = router;

@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 const eventModel = require("../models/Event");
+const bookingModel = require("../models/Booking");
 
 const eventFields = [
   "eventName",
@@ -176,7 +177,7 @@ const updateEvent = async (req, res) => {
         const val = req.body[bodyKey];
         return val !== undefined && val !== null && String(val).trim() !== "";
       })
-      .map(([bodyKey, dbKey]) => [dbKey, req.body[bodyKey]])
+      .map(([bodyKey, dbKey]) => [dbKey, req.body[bodyKey]]),
   );
 
   if (!Object.keys(updates).length) {
@@ -195,7 +196,8 @@ const updateEvent = async (req, res) => {
   // format values to match mongoDB type
   if (updates.name) updates.name = updates.name.trim();
   if (updates.venue) updates.venue = updates.venue.trim();
-  if (updates.category) updates.category = updates.category.trim().toLowerCase();
+  if (updates.category)
+    updates.category = updates.category.trim().toLowerCase();
   if (updates.eventCode) updates.eventCode = updates.eventCode.trim();
   if (updates.price !== undefined) updates.price = Number(updates.price);
   if (updates.seats !== undefined) updates.seats = Number(updates.seats);
@@ -208,7 +210,7 @@ const updateEvent = async (req, res) => {
       {
         returnDocument: "after",
         runValidators: true,
-      }
+      },
     );
 
     if (!event) {
@@ -217,7 +219,11 @@ const updateEvent = async (req, res) => {
         .json({ success: false, message: "Event not found" });
     }
 
-    return res.json({ success: true,message : "Event successfully updates", event });
+    return res.json({
+      success: true,
+      message: "Event successfully updates",
+      event,
+    });
   } catch (error) {
     return res.status(400).json({ success: false, message: error.message });
   }
@@ -258,7 +264,7 @@ const addSeats = async (req, res) => {
         .status(404)
         .json({ success: false, message: "Event not found" });
 
-    const extraSeats = Number(req.body.extraSeats)
+    const extraSeats = Number(req.body.extraSeats);
     event.seats += extraSeats;
     await event.save();
     return res.json({
@@ -273,11 +279,51 @@ const addSeats = async (req, res) => {
   }
 };
 
+const bookEvent = async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id))
+    return res
+      .status(400)
+      .json({ success: false, message: "Invalid event id" });
+  try {
+    const event = await eventModel.findById(req.params.id);
+    if (!event)
+      return res
+        .status(404)
+        .json({ success: false, message: "Event not found" });
+
+    if (event.seats - event.bookedSeats < req.body.tickets) {
+      return res.status(422).json({
+        success: false,
+        message: "Seats are not available this much ",
+      });
+    }
+    const booking = await bookingModel.create({
+      event : event._id,
+      user: req.user.userId,
+      quantity: req.body.tickets,
+      totalPrice: req.body.tickets * event.price,
+    });
+    event.booking.push(booking._id);
+    event.bookedSeats += req.body.tickets;
+    await event.save();
+    return res.json({
+      success: true,
+      message: "Tickets Booked",
+      booking,
+    });
+  } catch (error) {
+    return res
+      .status(500)
+      .json({ success: false, message: "Could not book tickets" });
+  }
+};
+
 module.exports = {
   createEvent,
   listEvents,
   searchEvents,
   updateEvent,
   deleteEvent,
-  addSeats
+  addSeats,
+  bookEvent,
 };

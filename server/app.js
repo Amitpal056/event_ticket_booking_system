@@ -23,10 +23,12 @@ app.use(
 //routing import
 const authRoute = require("./routes/authRoute");
 const eventRoute = require("./routes/eventRoute");
+const bookingRoute = require("./routes/bookingRoute")
 
 //routes
 
 app.use("/auth", authRoute);
 app.use("/events", eventRoute);
+app.use("/bookings",bookingRoute);
 
 module.exports = app;
