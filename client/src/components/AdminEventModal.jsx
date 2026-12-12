@@ -26,6 +26,7 @@ const AdminEventModal = ({ isOpen, onClose }) => {
 
       if(data.success){
         alert(data.message);
+        onClose();
       }
     }catch(error){
       console.error(error.message);
@@ -152,7 +153,6 @@ const AdminEventModal = ({ isOpen, onClose }) => {
             </button>
             <button
               type="submit"
-              onClick={() => {}}
               className=" px-4 py-2 rounded-lg font-semibold text-white bg-gradient-to-r from-purple-600 to-indigo-600 hover:opacity-95 transition-all active:scale-95 cursor-pointer"
             >
               Save

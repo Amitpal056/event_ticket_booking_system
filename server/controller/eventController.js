@@ -69,13 +69,11 @@ const createEvent = async (req, res) => {
       price: req.body.eventPrice,
       seats: req.body.eventSeats,
     });
-    return res
-      .status(201)
-      .json({
-        success: true,
-        message: "Event created successfully",
-        event: newEvent,
-      });
+    return res.status(201).json({
+      success: true,
+      message: "Event created successfully",
+      event: newEvent,
+    });
   } catch (error) {
     return res.status(400).json({ success: false, message: error.message });
   }
@@ -83,10 +81,21 @@ const createEvent = async (req, res) => {
 
 const listEvents = async (req, res) => {
   try {
-    const events = await Event.find({ date: { $gte: new Date() } }).sort({
+    const events = await eventModel.find({ date: { $gte: new Date() } }).sort({
       date: 1,
     });
-    return res.json({ success: true, events });
+
+    if (!events) {
+      return res.status(404).json({
+        success: false,
+        message: "Not found",
+      });
+    }
+    return res.status(200).json({
+      success: true,
+      message: "Events Fetched successfully",
+      events,
+    });
   } catch (error) {
     return res
       .status(500)

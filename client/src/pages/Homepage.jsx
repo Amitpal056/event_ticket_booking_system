@@ -5,6 +5,7 @@ import EventCard from '../components/EventCard';
 import BookingModal from '../components/BookingModal';
 import MyBookingsDrawer from '../components/MyBookingsDrawer';
 import AdminEventModal from '../components/AdminEventModal';
+import { useEffect } from 'react';
 
 // Static Dummy Event Data for UI Layout
 const DUMMY_EVENTS = [
@@ -50,18 +51,49 @@ const DUMMY_EVENTS = [
   },
 ];
 
-const DUMMY_CATEGORIES = ['All', 'Music', 'Tech & Business', 'Sports', 'Arts & Culture'];
+const DUMMY_CATEGORIES = ['All', 'Concert', 'Conference', 'Sports', 'Theatre'];
 
 /**
- * Homepage UI Template (src/pages/homepage.jsx)
- * Non-functional dummy template — add your own state, filtering, and API calls.
+ 
+    const formatDate = (dateString) => {
+    if (!dateString) return "";
+    return new Date(dateString).toLocaleDateString("en-US", {
+      month: "long",
+      day: "2-digit",
+      year: "numeric",
+      timeZone: "UTC", // Keeps the exact UTC date without shifting to the previous day
+    });
+  };
  */
 export default function Homepage() {
-  const [adminSwitchOn, setAdminSwitchOn] = useState(false);
+
+  const [events, setEvents] = useState();
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
   const [bookingsDrawerOpen, setBookingsDrawerOpen] = useState(false);
   const [adminModalOpen, setAdminModalOpen] = useState(false);
+
+  const fetchEvents = async () => {
+    try{
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/events`,{
+        method : "GET",
+        credentials : "include"
+      })
+      const data = await response.json();
+      if(!response.ok){
+        throw new Error(data.message || "Something went wrong");
+      }
+      setEvents(data.events);
+
+    }catch(error){
+      console.error(error.message);
+    }
+  }
+
+  useEffect(()=> {
+    fetchEvents();
+  },[])
+  
 
   return (
     <div className="min-h-screen bg-[#12131c] text-slate-100 font-sans pb-16">

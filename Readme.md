@@ -6,6 +6,8 @@
 
     Event dashboard
         I used copilot for boilerplate code of event booking dashboard
+    Creating event
+        I used chatGPT for date validation (admin can't choose previous dates for event creation)
     
 ---###Backend###---
 
