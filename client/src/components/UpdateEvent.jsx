@@ -46,7 +46,6 @@ const UpdateEvent = ({event, isOpen, onClose }) => {
       eventSeats : e.target.eventSeats.value,
       eventPrice : e.target.eventPrice.value
     }
-    console.log(event);
     await addEvents(event);
   }
 
