@@ -97,7 +97,6 @@ const Navbar = ({ onOpenBookings, onOpenCreateModal }) => {
             type="button"
             onClick={() => {
               onOpenCreateModal();
-              setAddevent(true);
             }}
             className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 shadow-md shadow-purple-600/25 transition-all duration-200 hover:-translate-y-0.5 active:scale-95 cursor-pointer"
           >

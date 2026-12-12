@@ -1,6 +1,7 @@
-import React from "react";
+import React,{useState} from "react";
 import { MapPin, Calendar, AlertTriangle, Pencil, Trash2 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import UpdateEvent from "./UpdateEvent";
 
 const DUMMY_IMAGES = {
   concert:
@@ -14,9 +15,8 @@ const DUMMY_IMAGES = {
     "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=800&q=80",
 };
 
-const EventCard = ({ event, onBookClick, onEventDeleted}) => {
+const EventCard = ({ event, onBookClick, onEventDeleted, onEditEvent }) => {
   const { user } = useAuth();
- 
 
   // for time formatting
   const formatDate = (dateString) => {
@@ -31,17 +31,20 @@ const EventCard = ({ event, onBookClick, onEventDeleted}) => {
 
   // api for deleting events
   const deleteEvents = async (id) => {
-    try{
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/events/${id}`,{
-        method : "DELETE",
-        credentials : "include"
-      })
-      const data =await response.json();
-      if(!response.ok){
+    try {
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/events/${id}`,
+        {
+          method: "DELETE",
+          credentials: "include",
+        },
+      );
+      const data = await response.json();
+      if (!response.ok) {
         throw new Error(data.message || "Something went wrong");
       }
 
-      if(data.success){
+      if (data.success) {
         alert(data.message);
       }
 
@@ -49,7 +52,7 @@ const EventCard = ({ event, onBookClick, onEventDeleted}) => {
       if (onEventDeleted) {
         onEventDeleted(id);
       }
-    }catch(error){
+    } catch (error) {
       console.error(error.message);
     }
   };
@@ -128,6 +131,9 @@ const EventCard = ({ event, onBookClick, onEventDeleted}) => {
           <>
             {" "}
             <button
+              onClick={() => {
+                onEditEvent(event);
+              }}
               type="button"
               title="Edit Event"
               className="p-2 rounded-lg bg-[#232638] hover:bg-purple-500/20 text-slate-300 hover:text-purple-300 border border-slate-700/70 transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"

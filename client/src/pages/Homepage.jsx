@@ -5,6 +5,7 @@ import EventCard from '../components/EventCard';
 import BookingModal from '../components/BookingModal';
 import MyBookingsDrawer from '../components/MyBookingsDrawer';
 import AdminEventModal from '../components/AdminEventModal';
+import UpdateEvent from '../components/UpdateEvent';
 
 const DUMMY_CATEGORIES = ['All', 'Concert', 'Conference', 'Sports', 'Theatre'];
 
@@ -16,6 +17,8 @@ export default function Homepage() {
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
   const [bookingsDrawerOpen, setBookingsDrawerOpen] = useState(false);
   const [adminModalOpen, setAdminModalOpen] = useState(false);
+  const [editEvent, setEditEvent] = useState();
+  const [updateEvent, setUpdateEvent] = useState(false);
 
   const fetchEvents = async () => {
     try {
@@ -94,6 +97,10 @@ export default function Homepage() {
                     setBookingModalOpen(true);
                   }}
                   onEventDeleted={(deletedId) => setDeletedEvent(deletedId)}
+                  onEditEvent={(ev)=>{
+                    setEditEvent(ev);
+                    setUpdateEvent(true);
+                  }}
                 />
               ))
             ) : (
@@ -119,6 +126,12 @@ export default function Homepage() {
       <AdminEventModal
         isOpen={adminModalOpen}
         onClose={() => setAdminModalOpen(false)}
+      />
+
+      <UpdateEvent
+      isOpen={updateEvent}
+      event={editEvent}
+      onClose={() => setUpdateEvent(false)}
       />
     </div>
   );
