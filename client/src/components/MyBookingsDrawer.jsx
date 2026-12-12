@@ -7,6 +7,7 @@ import { X } from 'lucide-react';
 const  MyBookingsDrawer =({ isOpen, onClose }) => {
   if (!isOpen) return null;
 
+  
   const dummyBookings = [
     {
       id: 1,

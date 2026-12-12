@@ -76,9 +76,7 @@ const Navbar = ({ onOpenBookings, onOpenCreateModal }) => {
             Explore Events
           </button>
 
-          {showAdmin.current ?
-            ""
-          : <button
+         <button
               type="button"
               onClick={() => onOpenBookings()}
               className="py-3 font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap flex items-center gap-1.5 transition-colors duration-200 cursor-pointer"
@@ -88,7 +86,7 @@ const Navbar = ({ onOpenBookings, onOpenCreateModal }) => {
                 3
               </span>
             </button>
-          }
+          
         </nav>
 
         {/* Primary Add Event CTA */}
