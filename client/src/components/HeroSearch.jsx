@@ -60,14 +60,13 @@ export default function HeroSearch() {
             </label>
             <div className="relative">
               <select
-                defaultValue="Music, Tech, Sports"
+                defaultValue="Concert"
                 className="w-full appearance-none bg-[#222536] text-xs text-white px-3 py-2.5 rounded-lg border border-slate-700/60 focus:outline-none focus:border-purple-500 transition-colors duration-200"
               >
-                <option>Music, Tech, Sports</option>
-                <option>Music</option>
-                <option>Tech &amp; Business</option>
+                <option>Concert</option>
+                <option>Conference</option>
                 <option>Sports</option>
-                <option>Arts &amp; Culture</option>
+                <option>Theatre</option>
               </select>
               <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>

@@ -39,7 +39,7 @@ const eventSchema = new mongoose.Schema(
       type : Number,
       min : 1
     },
-    emptySeats : {
+    bookedSeats : {
       type : Number,
       default : 0
     },

@@ -1,22 +1,26 @@
-import React, { useRef, useState } from 'react';
-import {useAuth} from "../context/AuthContext"
-import { Search, Bell, Plus, Sparkles, ChevronDown, LogOut } from 'lucide-react';
+import React, { useRef, useState } from "react";
+import { useAuth } from "../context/AuthContext";
+import {
+  Search,
+  Bell,
+  Plus,
+  Sparkles,
+  ChevronDown,
+  LogOut,
+} from "lucide-react";
 
-/**
- * Top Navigation Bar Component
- * Dummy UI template with smooth hover/transition animations and Logout action placeholder.
- */
-const Navbar = ({onOpenBookings,onOpenCreateModal}) => {
-  const [addEvent, setAddevent] = useState(false);
+
+
+const Navbar = ({ onOpenBookings, onOpenCreateModal }) => {
   const showAdmin = useRef(false);
-  const {user} = useAuth();
-  if(user){
-    if(user.role === "admin"){
-    showAdmin.current = true;
-  }
+  const { logout, user } = useAuth();
+  
+  if (user) {
+    if (user.role === "admin") {
+      showAdmin.current = true;
+    }
   }
 
-  const {logout} = useAuth();
   return (
     <header className="sticky top-0 z-40 bg-[#12131c]/95 backdrop-blur-md border-b border-slate-800/80 transition-all duration-300">
       {/* Top Row: Brand, Quick Search, Actions & Profile */}
@@ -26,25 +30,15 @@ const Navbar = ({onOpenBookings,onOpenCreateModal}) => {
           <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-purple-600 to-orange-400 flex items-center justify-center shadow-lg shadow-purple-500/25 transition-transform duration-300 group-hover:scale-105 group-hover:rotate-3">
             <Sparkles className="w-4 h-4 text-white" />
           </div>
-          <span className="text-xl font-bold tracking-tight text-white">EventVibe</span>
+          <span className="text-xl font-bold tracking-tight text-white">
+            EventVibe
+          </span>
         </div>
 
-        {/* Dummy Quick Search Bar */}
-        <div className="hidden md:flex items-center flex-1 max-w-md mx-4">
-          <div className="relative w-full">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="text"
-              placeholder="Search by event, venue, category..."
-              className="w-full bg-[#1c1e2d] text-sm text-slate-200 placeholder-slate-400 pl-10 pr-4 py-2 rounded-lg border border-slate-700/60 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all duration-200"
-            />
-          </div>
-        </div>
+        
 
         {/* Right Controls: Bell, Profile & Logout */}
         <div className="flex items-center gap-2.5 sm:gap-3">
-          
-
           {/* Profile Info */}
           <div className="flex items-center gap-2 pl-2 border-l border-slate-800">
             <img
@@ -61,7 +55,9 @@ const Navbar = ({onOpenBookings,onOpenCreateModal}) => {
           {/* Logout Button */}
           <button
             type="button"
-            onClick={()=>{logout()}}
+            onClick={() => {
+              logout();
+            }}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 transition-all duration-200 hover:-translate-y-0.5 active:scale-95 cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" />
@@ -80,37 +76,38 @@ const Navbar = ({onOpenBookings,onOpenCreateModal}) => {
             Explore Events
           </button>
 
-          {showAdmin.current ? "" : <button
-            type="button"
-            onClick={()=>onOpenBookings()}
-            className="py-3 font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap flex items-center gap-1.5 transition-colors duration-200 cursor-pointer"
-          >
-            <span>My Bookings</span>
-            <span className="px-1.5 py-0.5 text-xs rounded-full bg-purple-500/20 text-purple-300">
-              3
-            </span>
-          </button>}
-
-         
-
-         
+          {showAdmin.current ?
+            ""
+          : <button
+              type="button"
+              onClick={() => onOpenBookings()}
+              className="py-3 font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap flex items-center gap-1.5 transition-colors duration-200 cursor-pointer"
+            >
+              <span>My Bookings</span>
+              <span className="px-1.5 py-0.5 text-xs rounded-full bg-purple-500/20 text-purple-300">
+                3
+              </span>
+            </button>
+          }
         </nav>
 
         {/* Primary Add Event CTA */}
-        {showAdmin.current ? <button
-          type="button"
-          onClick={()=>{
-            onOpenCreateModal();
-            setAddevent(true);
-          }}
-          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 shadow-md shadow-purple-600/25 transition-all duration-200 hover:-translate-y-0.5 active:scale-95 cursor-pointer"
-        >
-          <Plus className="w-3.5 h-3.5" />
-          Add Event
-        </button> : ""}
+        {showAdmin.current ?
+          <button
+            type="button"
+            onClick={() => {
+              onOpenCreateModal();
+              setAddevent(true);
+            }}
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 shadow-md shadow-purple-600/25 transition-all duration-200 hover:-translate-y-0.5 active:scale-95 cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            Add Event
+          </button>
+        : ""}
       </div>
     </header>
   );
-}
+};
 
 export default Navbar;

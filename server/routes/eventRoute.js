@@ -12,6 +12,6 @@ router.get("/search", searchEvents);
 router.get("/", listEvents);
 router.post("/",authMiddleware, adminMiddleware, createEvent);
 router.put("/:id", adminMiddleware, updateEvent);
-router.delete("/:id", adminMiddleware, deleteEvent);
+router.delete("/:id", authMiddleware, adminMiddleware, deleteEvent);
 
 module.exports = router;

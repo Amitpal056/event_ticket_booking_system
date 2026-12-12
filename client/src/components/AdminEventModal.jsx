@@ -40,7 +40,7 @@ const AdminEventModal = ({ isOpen, onClose }) => {
       eventVenue : e.target.eventVenue.value,
       eventDate : e.target.eventDate.value,
       eventTime : e.target.eventTime.value,
-      eventCode : e.target.eventCode.value,
+      eventCode : e.target.eventCode.value.toUpperCase(),
       eventCategory : e.target.category.value,
       eventSeats : e.target.eventSeats.value,
       eventPrice : e.target.eventPrice.value
@@ -102,7 +102,7 @@ const AdminEventModal = ({ isOpen, onClose }) => {
                 type="text"
                 placeholder="Event Code"
                 name="eventCode"
-                className="w-full bg-[#24273a] text-white px-3 py-2.5 rounded-lg border border-slate-700 focus:outline-none focus:border-purple-500"
+                className="w-full h-full bg-[#24273a] text-white px-3 py-2.5 rounded-lg border border-slate-700 focus:outline-none focus:border-purple-500"
               />
               {error ? <p className="text-xs text-red-400">Event code already exists</p> : ""}
               </div>

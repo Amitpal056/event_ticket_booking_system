@@ -192,12 +192,12 @@ const deleteEvent = async (req, res) => {
       .status(400)
       .json({ success: false, message: "Invalid event id" });
   try {
-    const event = await Event.findByIdAndDelete(req.params.id);
+    const event = await eventModel.findByIdAndDelete(req.params.id);
     if (!event)
       return res
         .status(404)
         .json({ success: false, message: "Event not found" });
-    return res.json({ success: true, message: "Event deleted successfully" });
+    return res.json({ success: true, message: "Event deleted successfully", event });
   } catch (error) {
     return res
       .status(500)
