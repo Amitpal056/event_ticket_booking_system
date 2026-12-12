@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import {useAuth} from "../context/AuthContext"
 import { Search, Bell, Plus, Sparkles, ChevronDown, LogOut } from 'lucide-react';
 
@@ -6,7 +6,16 @@ import { Search, Bell, Plus, Sparkles, ChevronDown, LogOut } from 'lucide-react'
  * Top Navigation Bar Component
  * Dummy UI template with smooth hover/transition animations and Logout action placeholder.
  */
-const Navbar = () => {
+const Navbar = ({onOpenBookings,onOpenCreateModal}) => {
+  const [addEvent, setAddevent] = useState(false);
+  const showAdmin = useRef(false);
+  const {user} = useAuth();
+  if(user){
+    if(user.role === "admin"){
+    showAdmin.current = true;
+  }
+  }
+
   const {logout} = useAuth();
   return (
     <header className="sticky top-0 z-40 bg-[#12131c]/95 backdrop-blur-md border-b border-slate-800/80 transition-all duration-300">
@@ -44,8 +53,8 @@ const Navbar = () => {
               className="w-8 h-8 rounded-full object-cover border border-purple-500/50 transition-transform duration-200 hover:scale-105"
             />
             <div className="hidden sm:block text-left leading-tight">
-              <p className="text-xs font-semibold text-white">Admin</p>
-              <p className="text-[11px] text-slate-400">Alex Carter</p>
+              <p className="text-xs font-semibold text-white">{user.role}</p>
+              <p className="text-[11px] text-slate-400">{user.name}</p>
             </div>
           </div>
 
@@ -71,49 +80,34 @@ const Navbar = () => {
             Explore Events
           </button>
 
-          <button
+          {showAdmin.current ? "" : <button
             type="button"
-            
+            onClick={()=>onOpenBookings()}
             className="py-3 font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap flex items-center gap-1.5 transition-colors duration-200 cursor-pointer"
           >
             <span>My Bookings</span>
             <span className="px-1.5 py-0.5 text-xs rounded-full bg-purple-500/20 text-purple-300">
               3
             </span>
-          </button>
+          </button>}
 
-          <button
-            type="button"
-           
-            className="py-3 font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition-colors duration-200 cursor-pointer"
-          >
-            Create Event (Admin)
-          </button>
+         
 
-          <button
-            type="button"
-            className="py-3 font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition-colors duration-200 cursor-pointer"
-          >
-            Venues
-          </button>
-
-          <button
-            type="button"
-            className="py-3 font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition-colors duration-200 cursor-pointer"
-          >
-            Categories
-          </button>
+         
         </nav>
 
         {/* Primary Add Event CTA */}
-        <button
+        {showAdmin.current ? <button
           type="button"
-          
+          onClick={()=>{
+            onOpenCreateModal();
+            setAddevent(true);
+          }}
           className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 shadow-md shadow-purple-600/25 transition-all duration-200 hover:-translate-y-0.5 active:scale-95 cursor-pointer"
         >
           <Plus className="w-3.5 h-3.5" />
           Add Event
-        </button>
+        </button> : ""}
       </div>
     </header>
   );

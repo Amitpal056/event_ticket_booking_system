@@ -1,11 +1,14 @@
 import React from 'react';
 import { MapPin, Calendar, AlertTriangle, Pencil, Trash2 } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 
 /**
  * Dummy Event Card Component
  * Visual UI with hover lift, image zoom, and action button micro-interactions.
  */
-export default function EventCard({ event, onBookClick, onEditClick, onDeleteClick }) {
+const  EventCard = ({ event, onBookClick, onEditClick, onDeleteClick }) => {
+
+  const {user} = useAuth();
   return (
     <div className="group bg-[#191b28] rounded-xl overflow-hidden border border-slate-800/90 hover:border-purple-500/60 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-purple-950/40 flex flex-col justify-between">
       <div>
@@ -34,7 +37,7 @@ export default function EventCard({ event, onBookClick, onEditClick, onDeleteCli
               className={`font-bold text-sm ${
                 event.price === 'Free' ? 'text-emerald-400' : 'text-orange-400'
               }`}
-            >
+            >₹
               {event.price}
             </span>
           </div>
@@ -61,8 +64,7 @@ export default function EventCard({ event, onBookClick, onEditClick, onDeleteCli
         >
           Book Tickets
         </button>
-
-        <button
+        {user.role === "admin" ?<> <button
           type="button"
           onClick={() => onEditClick(event)}
           title="Edit Event"
@@ -70,7 +72,6 @@ export default function EventCard({ event, onBookClick, onEditClick, onDeleteCli
         >
           <Pencil className="w-3.5 h-3.5" />
         </button>
-
         <button
           type="button"
           onClick={() => onDeleteClick(event)}
@@ -79,7 +80,13 @@ export default function EventCard({ event, onBookClick, onEditClick, onDeleteCli
         >
           <Trash2 className="w-3.5 h-3.5" />
         </button>
+        </>
+         : ""}
+        
+
+        
       </div>
     </div>
   );
 }
+export default EventCard;

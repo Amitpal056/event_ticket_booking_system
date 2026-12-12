@@ -12,7 +12,7 @@ const DUMMY_EVENTS = [
     id: 1,
     name: 'Neon Horizon Music Festival',
     venue: 'Arena X, NY',
-    price: '$75',
+    price: '75',
     date: 'July 14, 2026',
     seatsText: '48/500 seats left',
     image:
@@ -22,7 +22,7 @@ const DUMMY_EVENTS = [
     id: 2,
     name: 'Global AI & Tech Summit 2026',
     venue: 'Convention Center',
-    price: '$120',
+    price: '120',
     date: 'Aug 02, 2026',
     seatsText: '120/300 seats left',
     image:
@@ -32,7 +32,7 @@ const DUMMY_EVENTS = [
     id: 3,
     name: 'Championship Finals: Basketball',
     venue: 'Metro Stadium',
-    price: '$45',
+    price: '45',
     date: 'Aug 18, 2026',
     seatsText: '85/400 seats left',
     image:
@@ -67,7 +67,6 @@ export default function Homepage() {
     <div className="min-h-screen bg-[#12131c] text-slate-100 font-sans pb-16">
       {/* Top Navbar with Logout Button */}
       <Navbar
-        onLogoutClick={() => {}}
         onOpenBookings={() => setBookingsDrawerOpen(true)}
         onOpenCreateModal={() => setAdminModalOpen(true)}
       />
@@ -101,25 +100,6 @@ export default function Homepage() {
               </div>
             </div>
 
-            {/* Admin View Toggle Switch */}
-            <div className="flex items-center gap-2.5 self-start sm:self-end">
-              <span className="text-xs font-medium text-slate-300">Admin View</span>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={adminSwitchOn}
-                onClick={() => setAdminSwitchOn((prev) => !prev)}
-                className={`w-11 h-6 rounded-full p-0.5 transition-colors duration-300 cursor-pointer ${
-                  adminSwitchOn ? 'bg-purple-600' : 'bg-slate-700'
-                }`}
-              >
-                <div
-                  className={`w-5 h-5 rounded-full bg-white shadow-sm transform transition-transform duration-300 ${
-                    adminSwitchOn ? 'translate-x-5' : 'translate-x-0'
-                  }`}
-                />
-              </button>
-            </div>
           </div>
 
           {/* 4-Card Grid */}

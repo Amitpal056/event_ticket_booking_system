@@ -5,7 +5,7 @@ import { X, Minus, Plus } from 'lucide-react';
  * Dummy Book Tickets Modal
  * Static/placeholder display with entrance & button animations.
  */
-export default function BookingModal({ isOpen, event, onClose }) {
+const BookingModal = ({ isOpen, event, onClose }) => {
   if (!isOpen) return null;
 
   return (
@@ -60,3 +60,5 @@ export default function BookingModal({ isOpen, event, onClose }) {
     </div>
   );
 }
+
+export default BookingModal;

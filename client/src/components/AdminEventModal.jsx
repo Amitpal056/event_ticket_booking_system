@@ -4,7 +4,7 @@ import { X } from 'lucide-react';
 /**
  * Dummy Admin Event Modal Shell
  */
-export default function AdminEventModal({ isOpen, onClose }) {
+const  AdminEventModal = ({ isOpen, onClose })=> {
   if (!isOpen) return null;
 
   return (
@@ -66,3 +66,5 @@ export default function AdminEventModal({ isOpen, onClose }) {
     </div>
   );
 }
+
+export default AdminEventModal;

@@ -4,7 +4,7 @@ import { X } from 'lucide-react';
 /**
  * Dummy My Bookings Quick View Panel
  */
-export default function MyBookingsDrawer({ isOpen, onClose }) {
+const  MyBookingsDrawer =({ isOpen, onClose }) => {
   if (!isOpen) return null;
 
   const dummyBookings = [
@@ -77,3 +77,5 @@ export default function MyBookingsDrawer({ isOpen, onClose }) {
     </div>
   );
 }
+
+export default MyBookingsDrawer;
