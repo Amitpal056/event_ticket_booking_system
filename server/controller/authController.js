@@ -90,4 +90,5 @@ const userLogout = (req,res) => {
   }
 }
 
+
 module.exports = { userSignup, userSignin, userAuth, userLogout };

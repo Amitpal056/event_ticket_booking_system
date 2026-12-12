@@ -246,10 +246,38 @@ const deleteEvent = async (req, res) => {
   }
 };
 
+const addSeats = async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id))
+    return res
+      .status(400)
+      .json({ success: false, message: "Invalid event id" });
+  try {
+    const event = await eventModel.findById(req.params.id);
+    if (!event)
+      return res
+        .status(404)
+        .json({ success: false, message: "Event not found" });
+
+    const extraSeats = Number(req.body.extraSeats)
+    event.seats += extraSeats;
+    await event.save();
+    return res.json({
+      success: true,
+      message: "Seats added",
+      event,
+    });
+  } catch (error) {
+    return res
+      .status(500)
+      .json({ success: false, message: "Could not delete event" });
+  }
+};
+
 module.exports = {
   createEvent,
   listEvents,
   searchEvents,
   updateEvent,
   deleteEvent,
+  addSeats
 };
