@@ -26,6 +26,10 @@ const eventSchema = new mongoose.Schema(
       type: Date,
       required: true,
     },
+    time : {
+      type : String,
+      required : true
+    },
     price: {
       type: Number,
       required: true,
@@ -34,6 +38,10 @@ const eventSchema = new mongoose.Schema(
     seats : {
       type : Number,
       min : 1
+    },
+    emptySeats : {
+      type : Number,
+      default : 0
     },
     booking :[{
       type : mongoose.Schema.Types.ObjectId,

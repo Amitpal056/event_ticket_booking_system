@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-const Event = require("../models/Event");
+const eventModel = require("../models/Event");
 
 const eventFields = [
   "name",
@@ -50,18 +50,32 @@ const validateEvent = (body, partial = false) => {
 };
 
 const createEvent = async (req, res) => {
-  const validationError = validateEvent(req.body);
-  if (validationError)
-    return res.status(400).json({ success: false, message: validationError });
   try {
-    const event = await Event.create({
-      ...req.body,
-      name: req.body.name.trim(),
-      venue: req.body.venue.trim(),
-      category: req.body.category.trim(),
-      price: Number(req.body.price),
+    const event = await eventModel.findOne({ eventCode: req.body.eventCode });
+    if (event) {
+      return res.status(409).json({
+        success: false,
+        message: "Event Code already exists",
+      });
+    }
+
+    const newEvent = await eventModel.create({
+      name: req.body.eventName,
+      venue: req.body.eventVenue,
+      eventCode: req.body.eventCode,
+      category: req.body.eventCategory,
+      date: req.body.eventDate,
+      time: req.body.eventTime,
+      price: req.body.eventPrice,
+      seats: req.body.eventSeats,
     });
-    return res.status(201).json({ success: true, event });
+    return res
+      .status(201)
+      .json({
+        success: true,
+        message: "Event created successfully",
+        event: newEvent,
+      });
   } catch (error) {
     return res.status(400).json({ success: false, message: error.message });
   }
@@ -107,12 +121,10 @@ const searchEvents = async (req, res) => {
       (maxPrice !== undefined &&
         (!Number.isFinite(Number(maxPrice)) || Number(maxPrice) < 0))
     ) {
-      return res
-        .status(400)
-        .json({
-          success: false,
-          message: "Price range must contain non-negative numbers",
-        });
+      return res.status(400).json({
+        success: false,
+        message: "Price range must contain non-negative numbers",
+      });
     }
     if (minPrice !== undefined || maxPrice !== undefined) {
       filter.price = {};
@@ -139,12 +151,10 @@ const updateEvent = async (req, res) => {
       .map((field) => [field, req.body[field]]),
   );
   if (!Object.keys(updates).length)
-    return res
-      .status(400)
-      .json({
-        success: false,
-        message: "At least one event field is required",
-      });
+    return res.status(400).json({
+      success: false,
+      message: "At least one event field is required",
+    });
   const validationError = validateEvent(updates, true);
   if (validationError)
     return res.status(400).json({ success: false, message: validationError });
