@@ -72,7 +72,7 @@ const listMyBookings = async (req, res) => {
     const bookings = await Booking.find({ user: req.user.userId })
       .populate("event")
       .sort({ createdAt: -1 });
-    return res.json({ success: true, bookings });
+    return res.json({ success: true, booking : bookings });
   } catch (error) {
     return res
       .status(500)
