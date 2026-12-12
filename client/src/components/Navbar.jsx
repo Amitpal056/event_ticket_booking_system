@@ -82,9 +82,7 @@ const Navbar = ({ onOpenBookings, onOpenCreateModal }) => {
               className="py-3 font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap flex items-center gap-1.5 transition-colors duration-200 cursor-pointer"
             >
               <span>My Bookings</span>
-              <span className="px-1.5 py-0.5 text-xs rounded-full bg-purple-500/20 text-purple-300">
-                3
-              </span>
+              
             </button>
           
         </nav>

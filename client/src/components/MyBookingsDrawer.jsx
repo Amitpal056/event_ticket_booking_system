@@ -19,6 +19,8 @@ const MyBookingsDrawer = ({ isOpen, onClose }) => {
     });
   };
 
+  const [reRender, setReRender] = useState(false);
+
 
 
   const fetchBooking = async () => {
@@ -44,18 +46,23 @@ const MyBookingsDrawer = ({ isOpen, onClose }) => {
 
   const cancelBooking = async (id) => {
     try {
+      console.log(id)
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/:${id}/cancel`,
+        `${import.meta.env.VITE_API_URL}/bookings/${id}/cancel`,
         {
           method: "POST",
-          credentials: "include"
+          credentials: "include",
+          body : JSON.stringify({id : id}),
+          headers : {
+            "Content-Type" : "application/json"
+          }
         },
       );
       const data = await response.json();
       if (!response.ok) {
         throw new Error(data.message || "Something went wrong");
       }
-
+      setReRender(true);
     } catch (error) {
       console.error(error.message);
     }
@@ -63,7 +70,7 @@ const MyBookingsDrawer = ({ isOpen, onClose }) => {
 
   useEffect(()=>{
     fetchBooking();
-  },[]);
+  },[reRender]);
 
 
   return (
@@ -93,17 +100,28 @@ const MyBookingsDrawer = ({ isOpen, onClose }) => {
                   <p className="text-xs font-semibold text-white truncate">
                     {item.event.name.toUpperCase()}
                   </p>
-                  <p className="text-[11px] text-slate-400 mt-0.5">
+                  <div className="flex">
+                    <p className="text-[11px] text-slate-400 mt-0.5 mr-1">
                     {formatDate(item.event.date)}
                   </p>
                   <p className="text-[11px] text-slate-400 mt-0.5">
                     {item.event.time}
                   </p>
+                  </div>
+                  <div className="flex">
+                    <p className="text-[11px] text-slate-400 mt-0.5 mr-1 bg-gray-700 rounded-md px-0.5">
+                    Code : {item.event.eventCode}
+                  </p>
+                    <p className="text-[11px] text-slate-400 mt-0.5">
+                  
+                    Tickets : {item.quantity}
+                  </p>
+                  </div>
                 </div>
 
                 <div className="flex flex-col items-end gap-1.5 shrink-0">
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border bg-emerald-500/15 text-emerald-400 border-emerald-500/30`}
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${item.status === "confirmed" ? 'bg-emerald-500/15 text-emerald-400' : "bg-red-900"}  border-emerald-500/30`}
                   >
                     {item.status.toUpperCase()}
                   </span>
