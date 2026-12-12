@@ -1,36 +1,60 @@
-import React from 'react';
-import { X } from 'lucide-react';
+import {useEffect, useEffectEvent, useState} from "react";
+import { X } from "lucide-react";
 
 /**
  * Dummy My Bookings Quick View Panel
  */
-const  MyBookingsDrawer =({ isOpen, onClose }) => {
+const MyBookingsDrawer = ({ isOpen, onClose }) => {
   if (!isOpen) return null;
+  const [bookings,setBookings] = useState();
 
-  
-  const dummyBookings = [
-    {
-      id: 1,
-      title: 'Championship Finals: Basketball',
-      date: 'Aug 18, 2026',
-      badge: 'Confirmed',
-      badgeStyle: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
-    },
-    {
-      id: 2,
-      title: 'Global AI & Tech Summit 2026',
-      date: 'Aug 02, 2026',
-      badge: 'Upcoming',
-      badgeStyle: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-    },
-  ];
+  //for date formatting 
+   const formatDate = (dateString) => {
+    if (!dateString) return "";
+    return new Date(dateString).toLocaleDateString("en-US", {
+      month: "long",
+      day: "2-digit",
+      year: "numeric",
+      timeZone: "UTC",
+    });
+  };
+
+
+
+  const fetchBooking = async () => {
+    try {
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/bookings/me`,
+        {
+          method: "GET",
+          credentials: "include"
+        },
+      );
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.message || "Something went wrong");
+      }
+      if (data.success) {
+        setBookings(data.booking);
+      }
+    } catch (error) {
+      console.error(error.message);
+    }
+  };
+
+  useEffect(()=>{
+    fetchBooking();
+  },[]);
+
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/55 backdrop-blur-xs transition-opacity duration-200">
       <div className="w-full max-w-sm bg-[#181a27] border-l border-slate-800 h-full p-5 flex flex-col justify-between shadow-2xl transition-transform duration-300">
         <div>
           <div className="flex items-center justify-between pb-3 border-b border-slate-800">
-            <h2 className="text-sm font-bold text-white">My Bookings Quick View</h2>
+            <h2 className="text-sm font-bold text-white">
+              My Bookings Quick View
+            </h2>
             <button
               type="button"
               onClick={onClose}
@@ -41,19 +65,28 @@ const  MyBookingsDrawer =({ isOpen, onClose }) => {
           </div>
 
           <div className="mt-4 space-y-3">
-            {dummyBookings.map((item) => (
+            {bookings ? bookings.map((item) => (
               <div
-                key={item.id}
+                key={item._id}
                 className="p-3.5 rounded-xl bg-[#202334] border border-slate-700/70 hover:border-purple-500/40 transition-all duration-200 hover:-translate-y-0.5 flex items-center justify-between gap-2"
               >
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold text-white truncate">{item.title}</p>
-                  <p className="text-[11px] text-slate-400 mt-0.5">{item.date}</p>
+                  <p className="text-xs font-semibold text-white truncate">
+                    {item.event.name.toUpperCase()}
+                  </p>
+                  <p className="text-[11px] text-slate-400 mt-0.5">
+                    {formatDate(item.event.date)}
+                  </p>
+                  <p className="text-[11px] text-slate-400 mt-0.5">
+                    {item.event.time}
+                  </p>
                 </div>
 
                 <div className="flex flex-col items-end gap-1.5 shrink-0">
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${item.badgeStyle}`}>
-                    {item.badge}
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border bg-emerald-500/15 text-emerald-400 border-emerald-500/30`}
+                  >
+                    {item.status.toUpperCase()}
                   </span>
                   <button
                     type="button"
@@ -63,7 +96,7 @@ const  MyBookingsDrawer =({ isOpen, onClose }) => {
                   </button>
                 </div>
               </div>
-            ))}
+            )) : <p className="text-gray-500">No Bookings</p> }
           </div>
         </div>
 
@@ -77,6 +110,6 @@ const  MyBookingsDrawer =({ isOpen, onClose }) => {
       </div>
     </div>
   );
-}
+};
 
 export default MyBookingsDrawer;

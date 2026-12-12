@@ -38,7 +38,7 @@ export default function Homepage() {
 
   useEffect(() => {
     fetchEvents();
-  }, [adminModalOpen, deletedEvent ,updateEvent, bookingModalOpen]);
+  }, [adminModalOpen, deletedEvent ,updateEvent, bookingModalOpen,bookingsDrawerOpen]);
 
   // Filter events cleanly before rendering
   const filteredEvents = events.filter(
