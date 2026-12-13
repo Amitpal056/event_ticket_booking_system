@@ -86,7 +86,6 @@ const cancelBooking = async (req, res) => {
       .status(400)
       .json({ success: false, message: "Invalid booking id" });
   try {
-    console.log("api entered")
     const booking = await Booking.findOne({
       _id: req.params.id,
       user: req.user.userId,

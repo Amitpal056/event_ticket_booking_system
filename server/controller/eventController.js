@@ -95,7 +95,7 @@ const createEvent = async (req, res) => {
 
 const listEvents = async (req, res) => {
   try {
-    const events = await eventModel.find({ date: { $gte: new Date() } }).sort({
+    const events = await eventModel.find().sort({
       date: 1,
     });
 
