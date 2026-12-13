@@ -7,6 +7,7 @@ import { X } from "lucide-react";
 const MyBookingsDrawer = ({ isOpen, onClose }) => {
   if (!isOpen) return null;
   const [bookings,setBookings] = useState();
+  const [cancelEvent, setCancelEvent] = useState(true);
 
   //for date formatting 
    const formatDate = (dateString) => {
@@ -21,7 +22,9 @@ const MyBookingsDrawer = ({ isOpen, onClose }) => {
 
   const [reRender, setReRender] = useState(false);
 
-
+  //getting today's date--
+  let today = new Date();
+  
 
   const fetchBooking = async () => {
     try {
@@ -72,7 +75,6 @@ const MyBookingsDrawer = ({ isOpen, onClose }) => {
     fetchBooking();
   },[reRender]);
 
-
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/55 backdrop-blur-xs transition-opacity duration-200">
       <div className="w-full max-w-sm bg-[#181a27] border-l border-slate-800 h-full p-5 flex flex-col justify-between shadow-2xl transition-transform duration-300">
@@ -92,6 +94,7 @@ const MyBookingsDrawer = ({ isOpen, onClose }) => {
 
           <div className="mt-4 space-y-3">
             {bookings ? bookings.map((item) => (
+              
               <div
                 key={item._id}
                 className="p-3.5 rounded-xl bg-[#202334] border border-slate-700/70 hover:border-purple-500/40 transition-all duration-200 hover:-translate-y-0.5 flex items-center justify-between gap-2"
@@ -127,6 +130,17 @@ const MyBookingsDrawer = ({ isOpen, onClose }) => {
                   </span>
                   {item.status === "confirmed" ? <button
                   onClick={()=>{
+                    //for matching the today date to event 
+                    const eventDate = new Date(item.event.date);
+                    const dateStr = eventDate.toISOString().split("T")[0];  
+                    const eventDateTime =  new Date(`${dateStr}T${item.event.time}:00`)
+                    console.log(eventDateTime,today)
+                    //if cancellation allowed or not --
+                    if(eventDateTime <= today){
+                      alert("Event has started/passed")
+                      return;
+                    }
+                    setCancelEvent(true);
                     if(window.confirm("Do you really want to cancel ?")){
                       cancelBooking(item._id);
                     }
