@@ -1,0 +1,14 @@
+-- I used Codex for add proper comments in my project -- 
+
+please add appropriate comments in my whole project for code readablity and understable 
+
+Worked for 5m 13s
+
+Added concise comments throughout the client and server code to explain module roles and key flows, including authentication, event search and sorting, bookings, popup handling, and admin controls. No application behavior was changed. I left your existing README and prompt edits untouched.
+
+The client production build and server JavaScript syntax checks pass. I didn’t run tests.
+Edited 40 files+113-41View changesUndoView changes
+client/eslint.config.jsclient/eslint.config.js+1-0
+client/index.htmlclient/index.html+1-0
+client/src/App.jsxclient/src/App.jsx+1-0
+Show 37 more files
