@@ -1,9 +1,57 @@
-import React from 'react';
-import { Search, MapPin, Calendar, DollarSign, ChevronDown } from 'lucide-react';
+import React, { useState } from "react";
+import {
+  Search,
+  MapPin,
+  Calendar,
+  DollarSign,
+  ChevronDown,
+} from "lucide-react";
 
-export default function HeroSearch() {
+export default function HeroSearch({ onSearchResults }) {
+  const [isSearching, setIsSearching] = useState(false);
+  const [searchError, setSearchError] = useState("");
 
   const today = new Date().toISOString().split("T")[0];
+
+  const handleSearch = async (event) => {
+    event.preventDefault();
+    setIsSearching(true);
+    setSearchError("");
+
+    const formData = new FormData(event.currentTarget);
+    const params = new URLSearchParams();
+    const name = formData.get("name")?.trim();
+    const venue = formData.get("venue")?.trim();
+    const startDate = formData.get("startDate");
+    const endDate = formData.get("endDate");
+    const priceRange = formData.get("priceRange");
+
+    if (name) params.set("name", name);
+    if (venue) params.set("venue", venue);
+    if (startDate) params.set("startDate", startDate);
+    if (endDate) params.set("endDate", endDate);
+    if (priceRange) {
+      const [minPrice, maxPrice] = priceRange.split(":");
+      if (minPrice) params.set("minPrice", minPrice);
+      if (maxPrice) params.set("maxPrice", maxPrice);
+    }
+
+    try {
+      const query = params.toString();
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/events/search${query ? `?${query}` : ""}`,
+        { method: "GET", credentials: "include" },
+      );
+      const data = await response.json();
+      if (!response.ok)
+        throw new Error(data.message || "Could not search events");
+      onSearchResults?.(data.events ?? []);
+    } catch (error) {
+      setSearchError(error.message || "Could not search events");
+    } finally {
+      setIsSearching(false);
+    }
+  };
 
   return (
     <section className="relative rounded-2xl overflow-hidden border border-slate-800/80 shadow-2xl transition-all duration-500 hover:border-purple-500/30">
@@ -20,18 +68,25 @@ export default function HeroSearch() {
           Search, reserve tickets, and manage event schedules in real-time.
         </p>
 
-        {/* Dummy Search Form Card */}
-        <div className="mt-8 max-w-6xl mx-auto bg-[#181a27]/90 backdrop-blur-md p-3.5 rounded-xl border border-slate-700/70 shadow-xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 text-left transition-all duration-300">
+        <form
+          onSubmit={handleSearch}
+          className="mt-8 max-w-6xl mx-auto bg-[#181a27]/90 backdrop-blur-md p-3.5 rounded-xl border border-slate-700/70 shadow-xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 text-left transition-all duration-300"
+        >
           {/* Event Name */}
           <div className="lg:col-span-3">
             <label className="block text-[11px] font-medium text-slate-400 mb-1 ml-1">
-              Event Name or Artist
+              Event Name or Event Code
             </label>
             <div className="relative">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" color="#458ebf" strokeWidth={1} />
+              <Search
+                className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"
+                color="#458ebf"
+                strokeWidth={1}
+              />
               <input
                 type="text"
-                placeholder="Event Name or Artist"
+                name="name"
+                placeholder="Event Name or Event Code"
                 className="w-full  bg-[#222536] text-xs text-white placeholder-slate-400 pl-9 pr-3 py-2.5 rounded-lg border border-slate-700/60 focus:outline-none focus:border-purple-500 transition-colors duration-200"
               />
             </div>
@@ -40,19 +95,22 @@ export default function HeroSearch() {
           {/* Location */}
           <div className="lg:col-span-2">
             <label className="block text-[11px] font-medium text-slate-400 mb-1 ml-1">
-              Location
+              Venue
             </label>
             <div className="relative">
-              <MapPin className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" color="#458ebf" strokeWidth={1} />
+              <MapPin
+                className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"
+                color="#458ebf"
+                strokeWidth={1}
+              />
               <input
                 type="text"
+                name="venue"
                 placeholder="Venue / Location"
                 className="w-full bg-[#222536] text-xs text-white placeholder-slate-400 pl-9 pr-3 py-2.5 rounded-lg border border-slate-700/60 focus:outline-none focus:border-purple-500 transition-colors duration-200"
               />
             </div>
           </div>
-
-          
 
           {/* Date Range */}
           <div className="lg:col-span-2">
@@ -60,9 +118,14 @@ export default function HeroSearch() {
               Date from
             </label>
             <div className="relative">
-              <Calendar className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" color="#458ebf" strokeWidth={1} />
+              <Calendar
+                className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                color="#458ebf"
+                strokeWidth={1}
+              />
               <input
                 type="date"
+                name="startDate"
                 min={today}
                 placeholder="Date from"
                 className="w-full  bg-[#222536] text-xs text-white placeholder-slate-400 pl-9 pr-2 py-2.5 rounded-lg border border-slate-700/60 focus:outline-none focus:border-purple-500 transition-colors duration-200"
@@ -75,9 +138,14 @@ export default function HeroSearch() {
               To Date
             </label>
             <div className="relative">
-              <Calendar className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" color="#458ebf" strokeWidth={1} />
+              <Calendar
+                className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                color="#458ebf"
+                strokeWidth={1}
+              />
               <input
                 type="date"
+                name="endDate"
                 placeholder="to Date"
                 min={today}
                 className="w-full bg-[#222536] text-xs text-white placeholder-slate-400 pl-9 pr-2 py-2.5 rounded-lg border border-slate-700/60 focus:outline-none focus:border-purple-500 transition-colors duration-200"
@@ -91,15 +159,21 @@ export default function HeroSearch() {
               Price Range
             </label>
             <div className="relative">
-              <DollarSign color="#458ebf" strokeWidth={1} className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+              <DollarSign
+                color="#458ebf"
+                strokeWidth={1}
+                className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2"
+              />
               <select
-                defaultValue="$0 - $200"
+                name="priceRange"
+                defaultValue=""
                 className="w-full appearance-none bg-[#222536] text-xs text-white pl-7 pr-7 py-2.5 rounded-lg border border-slate-700/60 focus:outline-none focus:border-purple-500 transition-colors duration-200"
               >
-                <option>{"<="} 100 </option>
-                <option>100 - 500</option>
-                <option>500-1000</option>
-                <option>{">"} 1000</option>
+                <option value="">Any price</option>
+                <option value="0:100">Up to 100</option>
+                <option value="101:500">101 - 500</option>
+                <option value="501:1000">501 - 1000</option>
+                <option value="1001:">Above 1000</option>
               </select>
               <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
@@ -108,13 +182,19 @@ export default function HeroSearch() {
           {/* Search CTA */}
           <div className="lg:col-span-1 flex items-end">
             <button
-              type="button"
+              type="submit"
+              disabled={isSearching}
               className="w-full py-2.5 px-3 rounded-lg text-xs font-semibold text-white bg-gradient-to-r from-purple-600 via-pink-500 to-orange-400 hover:opacity-95 shadow-lg shadow-purple-600/25 transition-all duration-200 hover:-translate-y-0.5 active:scale-95 cursor-pointer"
             >
-              Search Events
+              {isSearching ? "Searching..." : "Search Events"}
             </button>
           </div>
-        </div>
+          {searchError && (
+            <p role="alert" className="lg:col-span-12 text-sm text-rose-300">
+              {searchError}
+            </p>
+          )}
+        </form>
       </div>
     </section>
   );
