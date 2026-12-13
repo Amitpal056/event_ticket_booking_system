@@ -117,7 +117,7 @@ const LoginSignUp = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-[#44486d] p-4">
       <div className="relative w-full max-w-5xl min-h-[650px] bg-white rounded-2xl shadow-2xl overflow-hidden">
         {/* SIGN IN FORM */}
         <div
@@ -168,19 +168,12 @@ const LoginSignUp = () => {
                   strokeWidth={1}
                 />
               }
-            </div>
-
-            <button
-              type="button"
-              className="text-gray-600 text-lg hover:text-red-500 mb-6"
-            >
-              Forgot your password?
-            </button>
+            </div>  
 
             <button
               onClick={() => {}}
               type="submit"
-              className="bg-linear-to-r from-orange-500 to-red-500 text-white font-bold px-16 py-4 rounded-full hover:scale-105 transition-transform"
+              className="bg-linear-to-r from-orange-500 to-[#a122f0] text-white font-bold px-16 py-4 rounded-full hover:scale-105 transition-transform"
             >
               SIGN IN
             </button>
@@ -282,7 +275,7 @@ const LoginSignUp = () => {
 
             <button
               type="submit"
-              className="bg-linear-to-r from-orange-500 to-red-500 text-white font-bold px-16 py-4 rounded-full hover:scale-105 transition-transform"
+              className="bg-linear-to-r from-orange-500 to-[#a122f0] text-white font-bold px-16 py-4 rounded-full hover:scale-105 transition-transform"
             >
               SIGN UP
             </button>
@@ -292,7 +285,7 @@ const LoginSignUp = () => {
         {/* SLIDING OVERLAY */}
         <div
           className={`hidden md:flex absolute top-0 left-1/2 w-1/2 h-full z-20
-          bg-linear-to-br from-red-500 to-pink-500
+          bg-linear-to-br from-[#222536] to-[#5438f7]
           items-center justify-center text-white text-center
           transition-transform duration-700 ease-in-out
           ${isSignUp ? "-translate-x-full" : "translate-x-0"}`}

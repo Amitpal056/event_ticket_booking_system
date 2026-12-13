@@ -128,18 +128,27 @@ export default function HeroSearch({ onSearchResults, onClearFilters }) {
             <label className="block text-[11px] font-medium text-slate-400 mb-1 ml-1">
               Date from
             </label>
-            <div className="relative">
-              <Calendar
-                className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                color="#458ebf"
-                strokeWidth={1}
-              />
+            <div className="relative w-full">
+              <svg
+                className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#458ebf]"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                aria-hidden="true"
+              >
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+
               <input
                 type="date"
                 name="startDate"
+                placeholder="to Date"
                 min={today}
-                placeholder="Date from"
-                className="w-full  bg-[#222536] text-xs text-white placeholder-slate-400 pl-9 pr-2 py-2.5 rounded-lg border border-slate-700/60 focus:outline-none focus:border-purple-500 transition-colors duration-200"
+                className="w-full rounded-lg border border-slate-700/60 bg-[#222536] py-2.5 pr-2 pl-9 text-xs text-white placeholder-slate-400 transition-colors duration-200 focus:border-purple-500 focus:outline-none [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0"
               />
             </div>
           </div>
@@ -148,18 +157,27 @@ export default function HeroSearch({ onSearchResults, onClearFilters }) {
             <label className="block text-[11px] font-medium text-slate-400 mb-1 ml-1">
               To Date
             </label>
-            <div className="relative">
-              <Calendar
-                className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                color="#458ebf"
-                strokeWidth={1}
-              />
+            <div className="relative w-full">
+              <svg
+                className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#458ebf]"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                aria-hidden="true"
+              >
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+
               <input
                 type="date"
                 name="endDate"
                 placeholder="to Date"
                 min={today}
-                className="w-full bg-[#222536] text-xs text-white placeholder-slate-400 pl-9 pr-2 py-2.5 rounded-lg border border-slate-700/60 focus:outline-none focus:border-purple-500 transition-colors duration-200"
+                className="w-full rounded-lg border border-slate-700/60 bg-[#222536] py-2.5 pr-2 pl-9 text-xs text-white placeholder-slate-400 transition-colors duration-200 focus:border-purple-500 focus:outline-none [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0"
               />
             </div>
           </div>
