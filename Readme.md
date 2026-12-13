@@ -1,171 +1,196 @@
-# About Project #
+# Event Ticket Booking System
 
-This project name is ***Event Ticket Booking System*** where user can book tickets and admin creates events. Project is made Test-Driven Development (TDD) and have clean code with proper comments.
-Every change in project is pushed with proper commit description. 
+This project is an event ticket booking system where users can book tickets and admins can create events. The project follows a test-driven development approach and aims to keep the code clean and well-documented.
 
-##### Technology-Stack #####
----FrontEnd---
-            React, tailwind, HTML, CSS
---- Backend ---
-            Node.js, Express.js, Mongoose, Bcrypt, jsonwebtokens, cookie-parser, cors
---- Database ---
-            MongoDB
+Changes are pushed with descriptive commit messages.
 
-##### Roles #####
-1. Admin --- Create an event, delete an event, update an event, add seats to event
-        :::description::: -->
-            An admin can create/edit an event on or after today's date
-            Admin can edit only events and add seats and delete events that has not started yet
-            Admin can only decrease seats to minimum booked seats not more than that
-            Admin also have privilege of user's funtionality in its dashboard
-2. User --- Book a ticket , filter events according category, seach events using name, event code, date range, price range , venue
-        :::description::: -->
-            An user can book tickets of events that has not started/passed
-            An user can book number of tickets only available seats
-            An user can cancel a ticket of that event which is not started/passed
-            An user can view my bookings 
-            An user can search events according to filters(name, event code, date range, price range, venue)
-##### Security #####
-1. Password Security -- Password saved on database are hashed form (using bcrypt)
-2. User authentication -- Users are authenticated by ***JWT*** tokens verification 
-3. Protected Routes -- Every route is protected with authMiddleware (for authentication)
-4. Admin route protection -- Every admin functionality is protected by adminMiddleware and  on frontend it confirms by role so that user can not access it.
+## Technology Stack
 
-##### Models #####
-1. Event :- Unique id, unique event code, name, venue, category, date, time, price, seats, booked seats, booking [array of every ticket booking document ref : booking]
-2. Booking :- unique id, user id, event object, ticket quantity, total price, status [confirmed, cancelled] , timestamp
-3. User :- unique id, full name, email(unique), password(more than 8 characters), role (user, admin)
+| Area | Technologies |
+| --- | --- |
+| Frontend | React, Tailwind CSS, HTML, CSS |
+| Backend | Node.js, Express.js, Mongoose, Bcrypt, JSON Web Tokens, cookie-parser, CORS |
+| Database | MongoDB |
 
-##### API'S #####
-| Method | Endpoint | Auth Required (Admin Only) | Description |
-| :--- | :--- | :---: | :--- |
+## Roles
+
+### Admin
+
+- Create, update, and delete events, and add seats.
+- Create or edit events on or after today's date.
+- Edit events, add seats, or delete events only before they have started.
+- Decrease seats only down to the number of already-booked seats.
+- Use the same functionality available to users.
+
+### User
+
+- Book tickets for events that have not started or passed.
+- Book only the number of tickets currently available.
+- Cancel tickets for events that have not started or passed.
+- View personal bookings.
+- Filter events by category.
+- Search events by name, event code, date range, price range, or venue.
+
+## Security
+
+- Passwords are stored as bcrypt hashes.
+- Users are authenticated by verifying JWTs.
+- Protected routes use authentication middleware.
+- Admin functionality is protected by admin middleware and role checks in the frontend.
+
+## Models
+
+### Event
+
+Unique ID, unique event code, name, venue, category, date, time, price, seats, booked seats, and references to bookings.
+
+### Booking
+
+Unique ID, user ID, event reference, ticket quantity, total price, status (`confirmed` or `cancelled`), and timestamp.
+
+### User
+
+Unique ID, full name, unique email, password, and role (`user` or `admin`).
+
+## API
+
+| Method | Endpoint | Admin required | Description |
+| --- | --- | :---: | --- |
 | `POST` | `/auth/register` | No | Register a new user |
-| `POST` | `/auth/login` | No | Login a existing user |
-| `POST` | `/events` | Yes | Admin can add a new event |
-| `GET` | `/events` | No | View list of all Events |
-| `GET` | `/events/search` | No | Search for events by filters |
-| `PUT` | `/events/:id` | Yes | Update and existing event |
+| `POST` | `/auth/login` | No | Log in an existing user |
+| `POST` | `/events` | Yes | Create an event |
+| `GET` | `/events` | No | View all events |
+| `GET` | `/events/search` | No | Search events using filters |
+| `PUT` | `/events/:id` | Yes | Update an event |
 | `DELETE` | `/events/:id` | Yes | Delete an event |
-| `POST` | `/events/:id/book` | No | Book a ticket of event |
-| `POST` | `/events/:id/add-seats` | Yes | Admin can seats to existing event |
-| `GET` | `/bookings/me` | No | Book a ticket for upcoming event|
-| `POST` | `/bookings/:id/cancel` | No | Cancel a ticket |
+| `POST` | `/events/:id/book` | No | Book tickets for an event |
+| `POST` | `/events/:id/add-seats` | Yes | Add seats to an event |
+| `GET` | `/bookings/me` | No | View personal bookings |
+| `POST` | `/bookings/:id/cancel` | No | Cancel a booking |
 
+## Business Logic
 
-##### Business Logics #####
-1. No two events can have same event code 
-2. Number of tickets are whole number
-3. Tickets can not exceed available seats
-4. Passed events can not booked
-5. Passed events can not edit,delete,add seats
-6. Every booking is stored on database
-7. Only use who booked ticket can only cancel booking
-8. After cancel bookings tickets available seats increasing
+1. Event codes must be unique.
+2. Ticket quantities must be whole numbers.
+3. Bookings cannot exceed the number of available seats.
+4. Tickets cannot be booked for events that have passed.
+5. Events cannot be edited, deleted, or have seats added after they have started.
+6. Every booking is stored in the database.
+7. Users can cancel only their own bookings.
+8. Seats become available again when a booking is cancelled.
 
+## Local Setup
 
-## INSTRUCTION FOR LOCALLY SETUP ##
+### Frontend
 
-1. Frontend 
 ```bash
-    cd client 
+cd client
+npm install vite react-router-dom lucide-react tailwindcss @tailwindcss/vite
 ```
-        ** Install Dependencies **
-``` bash
-    npm i vite react-router-dom lucide-react tailwindcss @tailwindcss/vite 
+
+#### Tailwind setup
+
+In `vite.config.ts`:
+
+```js
+import { defineConfig } from 'vite'
+import tailwindcss from '@tailwindcss/vite'
+
+export default defineConfig({
+  plugins: [tailwindcss()],
+})
 ```
-*** Setup Tailwind ***
-IN VITE.CONFIG.TS --
-    import { defineConfig } from 'vite'
-    import tailwindcss from '@tailwindcss/vite'
-        export default defineConfig({
-             plugins: [
-                tailwindcss(),
-            ],
-        })
-IN INDEX.CSS
-    @import "tailwindcss";
 
-** Start frontend **
-    npm run dev --or-- npx vite
-** .env file in root client ** 
-    VITE_API_URL = "http://localhost:3000"
-2. Backend 
- ```bash
-     cd server
- ```
+In `index.css`:
 
-** Install dependencies 
+```css
+@import "tailwindcss";
+```
+
+Start the frontend:
+
 ```bash
-    npm i cors cookie-parser jsonwebtokens nodemon bcrypt  express mongoose dotenv
+npm run dev
+# or
+npx vite
 ```
-** Start Server ** 
--- In package.json 
-[!IMPORTANT]
-    change "main" : "server.js"
--- Command --
- nodemon server.js --or-- node server.js
-** .env file in root server ** 
-    PORT = 3000
-    ORIGIN = "http://localhost:5173"
-    MONGODB_URI = "mongodb://localhost:27017/TicketBooking"
-    SECRET = "amit@test123"
-    ENVIRONMENT = "development"
 
-## Final application in action ##
-##### Screenshots #####
+Create a `.env` file in the `client` directory:
 
-![SignIn/SignUp](./Screenshots/signin-signup.png)
-    --- Admin ---
+```env
+VITE_API_URL=http://localhost:3000
+```
 
-![Admin Homepage](./Screenshots/admin-homepage.png)
-![Add Event Form](./Screenshots/add-events-adminonly.png)
-![Add Seats](./Screenshots/add-seats-adminonly.png)
-![Delete Events](./Screenshots/event-delete-adminonly.png)
-![Update events details](./Screenshots/events-update-adminonly.png)
+### Backend
 
-    --- Users ---
+```bash
+cd server
+npm install cors cookie-parser jsonwebtoken nodemon bcrypt express mongoose dotenv
+```
 
-![User Homepage](./Screenshots/user-homepage.png)
-![Showing All events](./Screenshots/all-events-listings.png)
+Start the server:
+
+```bash
+nodemon server.js
+# or
+node server.js
+```
+
+In `package.json`, set `"main"` to `"server.js"`.
+
+Create a `.env` file in the `server` directory:
+
+```env
+PORT=3000
+ORIGIN=http://localhost:5173
+MONGODB_URI=mongodb://localhost:27017/TicketBooking
+SECRET=your-secret
+ENVIRONMENT=development
+```
+
+## Screenshots
+
+### Sign in and sign up
+
+![Sign in and sign up](./Screenshots/signin-signup.png)
+
+### Admin
+
+![Admin homepage](./Screenshots/admin-homepage.png)
+![Add event form](./Screenshots/add-events-adminonly.png)
+![Add seats](./Screenshots/add-seats-adminonly.png)
+![Delete event](./Screenshots/event-delete-adminonly.png)
+![Update event details](./Screenshots/events-update-adminonly.png)
+
+### User
+
+![User homepage](./Screenshots/user-homepage.png)
+![All event listings](./Screenshots/all-events-listings.png)
 ![Category filtering](./Screenshots/category-filter.png)
-![User's Bookings](./Screenshots/my-bookings-section.png)
-![Searching Events](./Screenshots/searching-events.png)
-![Ticket Bookings](./Screenshots/ticket-bookings.png)
+![My bookings section](./Screenshots/my-bookings-section.png)
+![Event search](./Screenshots/searching-events.png)
+![Ticket bookings](./Screenshots/ticket-bookings.png)
 
-    --- Popups for necessary message on api callings ---
+### Notifications
 
-![Pop Up](./Screenshots/pop-up.png)
-![Pop Up](./Screenshots/pop-up-cancellation.png)
-        *** and many more ***
+![Popup](./Screenshots/pop-up.png)
+![Cancellation popup](./Screenshots/pop-up-cancellation.png)
 
+And many more.
 
-### My AI usage ###
+## AI Usage
 
-##### Frontend #####
+### Frontend
 
-    LoginSignUp.jsx
-        I used chatGpt for boilerplate code of login and signup 
+- `LoginSignUp.jsx`: ChatGPT was used for login and signup boilerplate.
+- Event dashboard: Copilot was used for dashboard boilerplate.
+- Event creation: ChatGPT was used for date validation so admins cannot choose past dates.
+- Event search: Codex was used to implement API calls and a clear-filter button.
+- Event listings: Codex was used to list events and place past events at the end, where they cannot be booked.
+- Styling: Gemini was used to update the styling of the interface and input fields. Codex was used to make the bookings drawer scrollable, disable actions for started or past events, and add popup messages.
 
-    Event dashboard
-        I used copilot for boilerplate code of event booking dashboard
-    Creating event
-        I used chatGPT for date validation (admin can't choose previous dates for event creation)
-    Searching event
-        I used codex for make the api calling for searching events and also implement clear filter button
-    Listing events
-        I used Codex for list all events on dashboard but past event shown at the end and could not by booked 
-    Styling and UI upgrading 
-        I used Gemini for updating the styling of components and input tags
-        I used codex for my booking drawer scrollable, disable buttons of passed/started events and made a pop-up window for alerts/confirmation
-    
-##### Backend #####
+### Backend
 
-server
-    jest.config.js and test/auth.test.js
-        -i used chatgpt for making the blueprint of test for authentication route
-        -used chatGPT for test running and finding the failure   points in my code 
-        -used codex for further test writing for 
-    searchEvent api
-        - I used codex for searching events and filtering events for api events/search 
-
-Used AI -Codex- in the end of project for proper comments in my project for code readability 
+- `jest.config.js` and `tests/auth.test.js`: ChatGPT and Codex were used to help create and extend authentication tests and identify test failures.
+- Event search API: Codex was used to implement event search and filtering.
+- Codex was used to improve code comments for readability.
