@@ -94,6 +94,7 @@ const BookingModal = ({ isOpen, event, onClose }) => {
             </button>
           </div>
         </div>
+          <p className=" text-sm m-2 text-gray-300">Total price : {event.price * seatNumbers}</p>
 
         <button
           type="button"

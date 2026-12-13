@@ -141,7 +141,7 @@ const EventCard = ({ event, eventHasStarted, onBookClick, onEventDeleted, onEdit
 
             <div className="mt-1.5 flex items-center gap-1.5 text-xs text-slate-400">
               <Calendar className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-              <span>{formatDate(event.date)}</span>
+              <span>{formatDate(event.date)}, {event.time}</span>
             </div>
 
             {/* Seats Left Pill & Add Seats Button */}
@@ -165,7 +165,9 @@ const EventCard = ({ event, eventHasStarted, onBookClick, onEventDeleted, onEdit
                 <button
                   type="button"
                   onClick={() => setSeatDiv(true)}
-                  className="flex items-center gap-1.5 rounded-lg bg-[#232638] hover:bg-purple-500/20 border border-slate-700 hover:border-purple-500/50 text-slate-200 text-xs font-medium px-2.5 py-1 transition-colors cursor-pointer"
+                  disabled={eventHasStarted}
+                  title={eventHasStarted ? "Cannot add seats after the event starts" : "Add seats"}
+                  className="flex items-center gap-1.5 rounded-lg bg-[#232638] hover:bg-purple-500/20 border border-slate-700 hover:border-purple-500/50 text-slate-200 text-xs font-medium px-2.5 py-1 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-[#232638]"
                 >
                   <Armchair size={14} className="text-purple-400" />
                   Add Seats
@@ -190,8 +192,9 @@ const EventCard = ({ event, eventHasStarted, onBookClick, onEventDeleted, onEdit
               <button
                 onClick={() => onEditEvent(event)}
                 type="button"
-                title="Edit Event"
-                className="p-2 rounded-lg bg-[#232638] hover:bg-purple-500/20 text-slate-300 hover:text-purple-300 border border-slate-700/70 transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"
+                disabled={eventHasStarted}
+                title={eventHasStarted ? "Cannot edit an event after it starts" : "Edit Event"}
+                className="p-2 rounded-lg bg-[#232638] hover:bg-purple-500/20 text-slate-300 hover:text-purple-300 border border-slate-700/70 transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100"
               >
                 <Pencil className="w-3.5 h-3.5" />
               </button>
@@ -259,9 +262,11 @@ const EventCard = ({ event, eventHasStarted, onBookClick, onEventDeleted, onEdit
             <button
               type="button"
               onClick={() => {
-                addSeats(event._id)
+                if (eventHasStarted) return;
+                addSeats(event._id);
                 setSeatDiv(false);
               }}
+              disabled={eventHasStarted}
               className="flex-1 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold shadow-md shadow-purple-600/30 transition-colors cursor-pointer"
             >
               Done

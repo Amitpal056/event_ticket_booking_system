@@ -157,6 +157,7 @@ export default function Homepage() {
       <UpdateEvent
       isOpen={updateEvent}
       event={editEvent}
+      eventHasStarted={getEventStartTime(editEvent) <= now}
       onClose={() => setUpdateEvent(false)}
       />
     </div>

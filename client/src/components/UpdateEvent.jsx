@@ -4,10 +4,13 @@ import { usePopup } from "../context/usePopup";
 
 const today = new Date().toISOString().split("T")[0];
 
-const UpdateEvent = ({ event, isOpen, onClose }) => {
+const UpdateEvent = ({ event, isOpen, onClose, eventHasStarted = false }) => {
   const { showAlert } = usePopup();
   const [error, setError] = useState(false);
+  const [seatError, setSeatError] = useState("");
   if (!isOpen) return null;
+
+  const bookedSeats = Number(event?.bookedSeats) || 0;
 
   const addEvents = async (events) => {
     try {
@@ -39,6 +42,18 @@ const UpdateEvent = ({ event, isOpen, onClose }) => {
 
   const updateHandler = async (e) => {
     e.preventDefault();
+    if (eventHasStarted) {
+      await showAlert("This event has already started and can no longer be edited.");
+      return;
+    }
+
+    const seatValue = e.currentTarget.elements.eventSeats.value;
+    if (seatValue !== "" && Number(seatValue) < bookedSeats) {
+      setSeatError(`Total seats cannot be less than ${bookedSeats} tickets already booked.`);
+      return;
+    }
+    setSeatError("");
+
     const event = {
       eventName: e.target.eventName.value,
       eventVenue: e.target.eventVenue.value,
@@ -67,7 +82,12 @@ const UpdateEvent = ({ event, isOpen, onClose }) => {
         </div>
 
         <form onSubmit={updateHandler}>
-          <div className="mt-4 space-y-3 text-xs">
+          {eventHasStarted && (
+            <p className="mt-4 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
+              This event has started. Editing is no longer available.
+            </p>
+          )}
+          <fieldset disabled={eventHasStarted} className="mt-4 space-y-3 text-xs disabled:opacity-50">
             <input
               type="text"
               placeholder={event.name}
@@ -104,7 +124,6 @@ const UpdateEvent = ({ event, isOpen, onClose }) => {
                 />
               </div>
               <input
-                required
                 type="time"
                 placeholder="Time"
                 name="eventTime"
@@ -145,12 +164,27 @@ const UpdateEvent = ({ event, isOpen, onClose }) => {
               </div>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <input
-                name="eventSeats"
-                type="number"
-                placeholder={event.seats}
-                className="w-full bg-[#24273a] text-white px-3 py-2.5 rounded-lg border border-slate-700 focus:outline-none focus:border-purple-500"
-              />
+              <div>
+                <input
+                  name="eventSeats"
+                  type="number"
+                  min={bookedSeats}
+                  placeholder={event.seats}
+                  aria-invalid={Boolean(seatError)}
+                  aria-describedby={seatError ? "event-seats-error" : undefined}
+                  onChange={() => setSeatError("")}
+                  onInvalid={(e) => {
+                    e.preventDefault();
+                    setSeatError(`Total seats cannot be less than ${bookedSeats} tickets already booked.`);
+                  }}
+                  className="w-full bg-[#24273a] text-white px-3 py-2.5 rounded-lg border border-slate-700 focus:outline-none focus:border-purple-500"
+                />
+                {seatError && (
+                  <p id="event-seats-error" className="mt-1 text-xs text-red-400">
+                    {seatError}
+                  </p>
+                )}
+              </div>
               <input
                 type="number"
                 name="eventPrice"
@@ -158,7 +192,7 @@ const UpdateEvent = ({ event, isOpen, onClose }) => {
                 className="w-full bg-[#24273a] text-white px-3 py-2.5 rounded-lg border border-slate-700 focus:outline-none focus:border-purple-500"
               />
             </div>
-          </div>
+          </fieldset>
 
           <div className="mt-5 flex justify-end gap-2 text-xs">
             <button
@@ -170,7 +204,8 @@ const UpdateEvent = ({ event, isOpen, onClose }) => {
             </button>
             <button
               type="submit"
-              className=" px-4 py-2 rounded-lg font-semibold text-white bg-gradient-to-r from-purple-600 to-indigo-600 hover:opacity-95 transition-all active:scale-95 cursor-pointer"
+              disabled={eventHasStarted}
+              className=" px-4 py-2 rounded-lg font-semibold text-white bg-gradient-to-r from-purple-600 to-indigo-600 hover:opacity-95 transition-all active:scale-95 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
             >
               Update
             </button>
