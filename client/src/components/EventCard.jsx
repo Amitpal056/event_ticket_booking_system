@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import {
   MapPin,
   Calendar,
@@ -9,6 +9,7 @@ import {
   X,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { usePopup } from "../context/usePopup";
 
 const DUMMY_IMAGES = {
   concert:
@@ -25,6 +26,7 @@ const EventCard = ({ event, eventHasStarted, onBookClick, onEventDeleted, onEdit
   const [seatDiv, setSeatDiv] = useState(false);
   const [extraSeats, setExtraSeats] = useState("");
   const { user } = useAuth();
+  const { showAlert, showConfirm } = usePopup();
 
   const formatDate = (dateString) => {
     if (!dateString) return "";
@@ -50,7 +52,7 @@ const EventCard = ({ event, eventHasStarted, onBookClick, onEventDeleted, onEdit
         throw new Error(data.message || "Something went wrong");
       }
       if (data.success) {
-        alert(data.message);
+        await showAlert(data.message);
       }
       if (onEventDeleted) {
         onEventDeleted(id);
@@ -78,7 +80,7 @@ const EventCard = ({ event, eventHasStarted, onBookClick, onEventDeleted, onEdit
         throw new Error(data.message || "Something went wrong");
       }
       if (data.success) {
-        alert(data.message);
+        await showAlert(data.message);
       }
       if (onEventDeleted) {
         onEventDeleted(id);
@@ -195,11 +197,13 @@ const EventCard = ({ event, eventHasStarted, onBookClick, onEventDeleted, onEdit
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  if (
-                    window.confirm("Are you sure you want to delete this event?")
-                  ) {
-                    deleteEvents(event._id);
+                onClick={async () => {
+                  const confirmed = await showConfirm(
+                    "Are you sure you want to delete this event?",
+                    { confirmText: "Delete" },
+                  );
+                  if (confirmed) {
+                    await deleteEvents(event._id);
                   }
                 }}
                 title="Delete Event"

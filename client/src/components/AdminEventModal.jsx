@@ -1,11 +1,13 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { X, ChevronDown } from "lucide-react";
+import { usePopup } from "../context/usePopup";
 
 const today = new Date().toISOString().split("T")[0];
 
 const AdminEventModal = ({ isOpen, onClose }) => {
-  if (!isOpen) return null;
+  const { showAlert } = usePopup();
   const [error, setError] = useState(false);
+  if (!isOpen) return null;
 
   const addEvents = async (events) => {
     try {
@@ -24,7 +26,7 @@ const AdminEventModal = ({ isOpen, onClose }) => {
       }
 
       if (data.success) {
-        alert(data.message);
+        await showAlert(data.message);
         onClose();
       }
     } catch (error) {

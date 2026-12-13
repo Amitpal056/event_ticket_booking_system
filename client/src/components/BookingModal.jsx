@@ -1,14 +1,15 @@
 import { useState } from "react";
 import { X, Minus, Plus } from "lucide-react";
+import { usePopup } from "../context/usePopup";
 
 /**
  * Dummy Book Tickets Modal
  * Static/placeholder display with entrance & button animations.
  */
 const BookingModal = ({ isOpen, event, onClose }) => {
-  if (!isOpen) return null;
-
+  const { showAlert } = usePopup();
   const [seatNumbers, setSeatNumber] = useState(1);
+  if (!isOpen) return null;
 
   const bookEvent = async (id) => {
     try {
@@ -28,7 +29,7 @@ const BookingModal = ({ isOpen, event, onClose }) => {
         throw new Error(data.message || "Something went wrong");
       }
       if (data.success) {
-        alert(data.message);
+        await showAlert(data.message);
       }
       if (onClose) {
         onClose();

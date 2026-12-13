@@ -1,13 +1,14 @@
-import {useEffect, useEffectEvent, useState} from "react";
+import {useEffect, useState} from "react";
 import { X } from "lucide-react";
+import { usePopup } from "../context/usePopup";
 
 /**
  * Dummy My Bookings Quick View Panel
  */
 const MyBookingsDrawer = ({ isOpen, onClose }) => {
-  if (!isOpen) return null;
+  const { showAlert, showConfirm } = usePopup();
   const [bookings,setBookings] = useState();
-  const [cancelEvent, setCancelEvent] = useState(true);
+  const [reRender, setReRender] = useState(false);
 
   //for date formatting 
    const formatDate = (dateString) => {
@@ -19,8 +20,6 @@ const MyBookingsDrawer = ({ isOpen, onClose }) => {
       timeZone: "UTC",
     });
   };
-
-  const [reRender, setReRender] = useState(false);
 
   //getting today's date--
   let today = new Date();
@@ -71,15 +70,17 @@ const MyBookingsDrawer = ({ isOpen, onClose }) => {
     }
   };
 
-  useEffect(()=>{
-    fetchBooking();
-  },[reRender]);
+  useEffect(() => {
+    if (isOpen) fetchBooking();
+  }, [reRender, isOpen]);
+
+  if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/55 backdrop-blur-xs transition-opacity duration-200">
-      <div className="w-full max-w-sm bg-[#181a27] border-l border-slate-800 h-full p-5 flex flex-col justify-between shadow-2xl transition-transform duration-300">
-        <div>
-          <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+      <div className="w-full max-w-sm bg-[#181a27] border-l border-slate-800 h-full p-5 flex flex-col shadow-2xl transition-transform duration-300">
+        <div className="flex min-h-0 flex-1 flex-col">
+          <div className="flex shrink-0 items-center justify-between pb-3 border-b border-slate-800">
             <h2 className="text-sm font-bold text-white">
               My Bookings Quick View
             </h2>
@@ -92,7 +93,7 @@ const MyBookingsDrawer = ({ isOpen, onClose }) => {
             </button>
           </div>
 
-          <div className="mt-4 space-y-3">
+          <div className="mt-4 min-h-0 flex-1 space-y-3 overflow-y-auto pr-1 no-scrollbar">
             {bookings ? bookings.map((item) => (
               
               <div
@@ -129,7 +130,7 @@ const MyBookingsDrawer = ({ isOpen, onClose }) => {
                     {item.status.toUpperCase()}
                   </span>
                   {item.status === "confirmed" ? <button
-                  onClick={()=>{
+                  onClick={async ()=>{
                     //for matching the today date to event 
                     const eventDate = new Date(item.event.date);
                     const dateStr = eventDate.toISOString().split("T")[0];  
@@ -137,12 +138,15 @@ const MyBookingsDrawer = ({ isOpen, onClose }) => {
                     console.log(eventDateTime,today)
                     //if cancellation allowed or not --
                     if(eventDateTime <= today){
-                      alert("Event has started/passed")
+                      await showAlert("Event has started/passed");
                       return;
                     }
-                    setCancelEvent(true);
-                    if(window.confirm("Do you really want to cancel ?")){
-                      cancelBooking(item._id);
+                    const confirmed = await showConfirm(
+                      "Do you really want to cancel this booking?",
+                      { confirmText: "Cancel booking" },
+                    );
+                    if(confirmed){
+                      await cancelBooking(item._id);
                     }
                   }}
                     type="button"
@@ -159,7 +163,7 @@ const MyBookingsDrawer = ({ isOpen, onClose }) => {
         <button
           type="button"
           onClick={onClose}
-          className="w-full py-2 rounded-xl bg-[#24273a] hover:bg-slate-700 text-xs font-semibold text-white transition-all duration-200 active:scale-95 cursor-pointer"
+          className="mt-4 w-full shrink-0 py-2 rounded-xl bg-[#24273a] hover:bg-slate-700 text-xs font-semibold text-white transition-all duration-200 active:scale-95 cursor-pointer"
         >
           Close
         </button>

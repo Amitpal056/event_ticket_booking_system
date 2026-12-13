@@ -1,14 +1,16 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
-import { replace, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { Eye, EyeClosed } from "lucide-react";
 import { useEffect } from "react";
+import { usePopup } from "../context/usePopup";
 
 const LoginSignUp = () => {
   const [showPass, setShowpass] = useState(false);
   const [samePass, setSamepass] = useState(true);
   const navigate = useNavigate();
   const { user, login } = useAuth();
+  const { showAlert } = usePopup();
 
   useEffect(() => {
     if (user) {
@@ -42,14 +44,14 @@ const LoginSignUp = () => {
       }
 
       if (data.success) {
-        alert(data.message);
+        await showAlert(data.message);
         login(data.user);
         return;
       }
 
-      alert(data.message);
+      await showAlert(data.message);
     } catch (error) {
-      alert(error.message);
+      await showAlert(error.message);
     }
   };
 
@@ -77,14 +79,14 @@ const LoginSignUp = () => {
       }
 
       if (data.success) {
-        alert(data.message);
+        await showAlert(data.message);
         login(data.user);
         return;
       }
 
-      alert(data.message);
+      await showAlert(data.message);
     } catch (error) {
-      alert(error.message);
+      await showAlert(error.message);
     }
   };
 

@@ -1,4 +1,4 @@
-Using chatgpt
+Using chatgpt - prompt for loginSignup page boilerplate (only frontend)--
 
 https://chatgpt.com/share/6b1c3152-a080-83e8-bd26-e3b640dc8d8b
 

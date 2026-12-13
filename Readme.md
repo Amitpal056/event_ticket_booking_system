@@ -8,6 +8,12 @@
         I used copilot for boilerplate code of event booking dashboard
     Creating event
         I used chatGPT for date validation (admin can't choose previous dates for event creation)
+    Searching event
+        I used codex for make the api calling for searching events and also implement clear filter button
+    Listing events
+        I used Codex for list all events on dashboard but past event shown at the end and could not by booked 
+    Styling and UI upgrading 
+        I used Gemini for updating the styling of components and input tags
     
 ---###Backend###---
 
@@ -16,3 +22,5 @@ server
         -i used chatgpt for making the blueprint of test for authentication route
         -used chatGPT for test running and finding the failure   points in my code 
         -used codex for further test writing for 
+    searchEvent api
+        - I used codex for searhing events and filtering events for api events/search 
