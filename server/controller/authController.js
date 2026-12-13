@@ -3,6 +3,17 @@ const User = require("../models/User");
 const bcrypt = require("bcrypt");
 const generateToken = require("../utils/generateToken");
 
+const getAuthCookieOptions = (maxAge) => {
+  const isProduction = process.env.ENVIRONMENT === "production";
+  return {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: isProduction ? "none" : "lax",
+    path: "/",
+    ...(maxAge ? { maxAge } : {}),
+  };
+};
+
 const userSignin = async (req, res) => {
   try {
     // Normalize email consistently with registration before looking up the account.
@@ -19,9 +30,7 @@ const userSignin = async (req, res) => {
     // Never return the stored password hash to the browser.
     delete userData.password;
     userData.id = user._id.toString();
-    res.cookie("token", generateToken(user._id, user.role), {
-      httpOnly: true, secure: process.env.ENVIRONMENT === "production", sameSite: "lax", maxAge: 86400000,
-    });
+    res.cookie("token", generateToken(user._id, user.role), getAuthCookieOptions(86400000));
     return res.status(200).json({ success: true, message: "User logged in", user: userData });
   } catch (error) {
     return res.status(500).json({ success: false, message: "Internal server error! Please try again" });
@@ -52,9 +61,7 @@ const userSignup = async (req, res) => {
     // Keep the password hash private while returning the new user's profile.
     delete userData.password;
     userData.id = user._id.toString();
-    res.cookie("token", generateToken(user._id, user.role), {
-      httpOnly: true, secure: process.env.ENVIRONMENT === "production", sameSite: "lax", maxAge: 86400000,
-    });
+    res.cookie("token", generateToken(user._id, user.role), getAuthCookieOptions(86400000));
     return res.status(201).json({ success: true, message: "User registered successfully", user: userData });
   } catch (error) {
     if (error.code === 11000) {
@@ -78,12 +85,7 @@ const userAuth = async (req, res) => {
 const userLogout = (req,res) => {
   try{
     // Clear the same cookie attributes used when setting the session token.
-    res.clearCookie('token',{
-      httpOnly : true,
-      secure : process.env.ENVIRONMENT !== "development",
-      sameSite : "lax",
-      path : '/'
-    })
+    res.clearCookie("token", getAuthCookieOptions());
 
     return res.status(200).json({
       success : true,
