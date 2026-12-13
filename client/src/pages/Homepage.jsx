@@ -53,7 +53,10 @@ export default function Homepage() {
       />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
-        <HeroSearch onSearchResults={setEvents} />
+        <HeroSearch
+          onSearchResults={setEvents}
+          onClearFilters={() => setSelectedCat("all")}
+        />
 
         {/* 2. Added min-h-[600px] so the page height doesn't collapse and jump to top */}
         <section className="mt-10 min-h-[600px]">

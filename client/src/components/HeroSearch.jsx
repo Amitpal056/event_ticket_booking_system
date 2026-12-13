@@ -7,16 +7,35 @@ import {
   ChevronDown,
 } from "lucide-react";
 
-export default function HeroSearch({ onSearchResults }) {
+export default function HeroSearch({ onSearchResults, onClearFilters }) {
   const [isSearching, setIsSearching] = useState(false);
   const [searchError, setSearchError] = useState("");
 
   const today = new Date().toISOString().split("T")[0];
 
-  const handleSearch = async (event) => {
-    event.preventDefault();
+  const loadEvents = async (params) => {
     setIsSearching(true);
     setSearchError("");
+
+    try {
+      const query = params.toString();
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/events/search${query ? `?${query}` : ""}`,
+        { method: "GET", credentials: "include" },
+      );
+      const data = await response.json();
+      if (!response.ok)
+        throw new Error(data.message || "Could not load events");
+      onSearchResults?.(data.events ?? []);
+    } catch (error) {
+      setSearchError(error.message || "Could not load events");
+    } finally {
+      setIsSearching(false);
+    }
+  };
+
+  const handleSearch = async (event) => {
+    event.preventDefault();
 
     const formData = new FormData(event.currentTarget);
     const params = new URLSearchParams();
@@ -36,21 +55,13 @@ export default function HeroSearch({ onSearchResults }) {
       if (maxPrice) params.set("maxPrice", maxPrice);
     }
 
-    try {
-      const query = params.toString();
-      const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/events/search${query ? `?${query}` : ""}`,
-        { method: "GET", credentials: "include" },
-      );
-      const data = await response.json();
-      if (!response.ok)
-        throw new Error(data.message || "Could not search events");
-      onSearchResults?.(data.events ?? []);
-    } catch (error) {
-      setSearchError(error.message || "Could not search events");
-    } finally {
-      setIsSearching(false);
-    }
+    await loadEvents(params);
+  };
+
+  const handleClearFilters = async (event) => {
+    event.currentTarget.form.reset();
+    onClearFilters?.();
+    await loadEvents(new URLSearchParams());
   };
 
   return (
@@ -187,6 +198,16 @@ export default function HeroSearch({ onSearchResults }) {
               className="w-full py-2.5 px-3 rounded-lg text-xs font-semibold text-white bg-gradient-to-r from-purple-600 via-pink-500 to-orange-400 hover:opacity-95 shadow-lg shadow-purple-600/25 transition-all duration-200 hover:-translate-y-0.5 active:scale-95 cursor-pointer"
             >
               {isSearching ? "Searching..." : "Search Events"}
+            </button>
+          </div>
+          <div className="lg:col-span-12 flex justify-end">
+            <button
+              type="button"
+              onClick={handleClearFilters}
+              disabled={isSearching}
+              className="px-3 py-1.5 bg-gray-600 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-700/70 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            >
+              Clear filters
             </button>
           </div>
           {searchError && (
