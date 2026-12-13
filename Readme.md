@@ -14,6 +14,7 @@
         I used Codex for list all events on dashboard but past event shown at the end and could not by booked 
     Styling and UI upgrading 
         I used Gemini for updating the styling of components and input tags
+        I used codex for my booking drawer scrollable, disable buttons of passed/started events and made a pop-up window for alerts/confirmation
     
 ---###Backend###---
 
@@ -23,4 +24,4 @@ server
         -used chatGPT for test running and finding the failure   points in my code 
         -used codex for further test writing for 
     searchEvent api
-        - I used codex for searhing events and filtering events for api events/search 
+        - I used codex for searching events and filtering events for api events/search 

@@ -23,6 +23,13 @@ const fieldMap = {
   eventCode: "eventCode",
 };
 
+const hasEventStarted = (event) => {
+  if (!event?.date) return false;
+  const eventDay = new Date(event.date).toISOString().slice(0, 10);
+  const startTime = new Date(`${eventDay}T${event.time || "00:00"}:00`);
+  return !Number.isNaN(startTime.getTime()) && startTime <= new Date();
+};
+
 const validateEvent = (body, partial = false) => {
   const fields =
     partial ?
@@ -210,6 +217,19 @@ const updateEvent = async (req, res) => {
   if (updates.date) updates.date = new Date(updates.date);
 
   try {
+    const currentEvent = await eventModel.findById(req.params.id);
+    if (!currentEvent) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Event not found" });
+    }
+    if (hasEventStarted(currentEvent)) {
+      return res.status(409).json({
+        success: false,
+        message: "Events cannot be updated after they have started",
+      });
+    }
+
     const event = await eventModel.findByIdAndUpdate(
       req.params.id,
       { $set: updates },
@@ -269,6 +289,12 @@ const addSeats = async (req, res) => {
       return res
         .status(404)
         .json({ success: false, message: "Event not found" });
+
+    if (hasEventStarted(event))
+      return res.status(409).json({
+        success: false,
+        message: "Seats cannot be added after the event has started",
+      });
 
     const extraSeats = Number(req.body.extraSeats);
     event.seats += extraSeats;
