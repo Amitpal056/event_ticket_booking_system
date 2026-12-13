@@ -120,9 +120,16 @@ const listEvents = async (req, res) => {
 const searchEvents = async (req, res) => {
   try {
     const filter = { date: { $gte: new Date() } };
-    for (const field of ["name", "venue", "category"]) {
+    for (const field of ["venue", "category"]) {
       if (req.query[field])
         filter[field] = { $regex: req.query[field], $options: "i" };
+    }
+    if (req.query.name) {
+      const searchTerm = req.query.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      filter.$or = [
+        { name: { $regex: searchTerm, $options: "i" } },
+        { eventCode: { $regex: searchTerm, $options: "i" } },
+      ];
     }
     const from = req.query.startDate || req.query.dateFrom;
     const to = req.query.endDate || req.query.dateTo;
@@ -154,7 +161,7 @@ const searchEvents = async (req, res) => {
       if (minPrice !== undefined) filter.price.$gte = Number(minPrice);
       if (maxPrice !== undefined) filter.price.$lte = Number(maxPrice);
     }
-    const events = await Event.find(filter).sort({ date: 1 });
+    const events = await eventModel.find(filter).sort({ date: 1 });
     return res.json({ success: true, events });
   } catch (error) {
     return res
