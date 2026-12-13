@@ -21,7 +21,7 @@ const DUMMY_IMAGES = {
     "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=800&q=80",
 };
 
-const EventCard = ({ event, onBookClick, onEventDeleted, onEditEvent }) => {
+const EventCard = ({ event, eventHasStarted, onBookClick, onEventDeleted, onEditEvent }) => {
   const [seatDiv, setSeatDiv] = useState(false);
   const [extraSeats, setExtraSeats] = useState("");
   const { user } = useAuth();
@@ -178,9 +178,10 @@ const EventCard = ({ event, onBookClick, onEventDeleted, onEditEvent }) => {
           <button
             type="button"
             onClick={() => onBookClick(event)}
-            className="flex-1 py-2 px-3 rounded-lg text-xs font-semibold text-white bg-gradient-to-r from-purple-600 via-fuchsia-500 to-orange-400 hover:opacity-95 shadow-md shadow-purple-600/20 transition-all duration-200 hover:brightness-110 active:scale-95 cursor-pointer"
+            disabled={eventHasStarted}
+            className="flex-1 py-2 px-3 rounded-lg text-xs font-semibold text-white bg-gradient-to-r from-purple-600 via-fuchsia-500 to-orange-400 hover:opacity-95 shadow-md shadow-purple-600/20 transition-all duration-200 hover:brightness-110 active:scale-95 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:brightness-100"
           >
-            Book Tickets
+            {eventHasStarted ? "Event Started" : "Book Tickets"}
           </button>
           {user?.role === "admin" && (
             <>

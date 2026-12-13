@@ -9,10 +9,17 @@ import UpdateEvent from '../components/UpdateEvent';
 
 const DUMMY_CATEGORIES = ['All', 'Concert', 'Conference', 'Sports', 'Theatre'];
 
+const getEventStartTime = (event) => {
+  if (!event?.date) return Number.POSITIVE_INFINITY;
+  const date = new Date(event.date).toISOString().slice(0, 10);
+  return new Date(`${date}T${event.time || '00:00'}:00`).getTime();
+};
+
 export default function Homepage() {
   const [deletedEvent, setDeletedEvent] = useState();
   const [selectedCat, setSelectedCat] = useState('all');
   const [events, setEvents] = useState([]);
+  const [now, setNow] = useState(Date.now());
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
   const [bookingsDrawerOpen, setBookingsDrawerOpen] = useState(false);
@@ -40,8 +47,23 @@ export default function Homepage() {
     fetchEvents();
   }, [adminModalOpen, deletedEvent ,updateEvent, bookingModalOpen,bookingsDrawerOpen]);
 
-  // Filter events cleanly before rendering
-  const filteredEvents = events.filter(
+  useEffect(() => {
+    const clock = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => window.clearInterval(clock);
+  }, []);
+
+  const sortedEvents = [...events].sort((first, second) => {
+    const firstStart = getEventStartTime(first);
+    const secondStart = getEventStartTime(second);
+    const firstIsPast = firstStart <= now;
+    const secondIsPast = secondStart <= now;
+
+    if (firstIsPast !== secondIsPast) return Number(firstIsPast) - Number(secondIsPast);
+    return firstStart - secondStart;
+  });
+
+  // Keep upcoming events first and place events that have started at the end.
+  const filteredEvents = sortedEvents.filter(
     (event) => selectedCat === 'all' || event.category?.toLowerCase() === selectedCat
   );
 
@@ -62,7 +84,7 @@ export default function Homepage() {
         <section className="mt-10 min-h-[600px]">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-xl font-bold text-white">Upcoming Events</h2>
+              <h2 className="text-xl font-bold text-white">All Events</h2>
 
               {/* Category Pills */}
               <div className="mt-3 flex items-center gap-2 flex-wrap">
@@ -94,6 +116,7 @@ export default function Homepage() {
                 <EventCard
                   key={event._id}
                   event={event}
+                  eventHasStarted={getEventStartTime(event) <= now}
                   
                   onBookClick={(ev) => {
                     setSelectedEvent(ev);
