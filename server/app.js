@@ -5,14 +5,14 @@ const cookieParser = require("cookie-parser");
 
 const app = express();
 
-// setting and getting cookies ----
+// Parse cookies before authentication middleware reads the session token.
 app.use(cookieParser());
 
-// make the data in readable form that comes from frontend
+// Accept JSON and URL-encoded request bodies from the client.
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-//cors for accessing the backend to frontend
+// Allow the configured frontend origin to make credentialed requests.
 app.use(
   cors({
     origin: process.env.ORIGIN,
@@ -20,12 +20,12 @@ app.use(
   }),
 );
 
-//routing import
+// Keep route definitions separate from app-level middleware setup.
 const authRoute = require("./routes/authRoute");
 const eventRoute = require("./routes/eventRoute");
 const bookingRoute = require("./routes/bookingRoute")
 
-//routes
+// Mount each API group under the prefix used by the frontend.
 
 app.use("/auth", authRoute);
 app.use("/events", eventRoute);

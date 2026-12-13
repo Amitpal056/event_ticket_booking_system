@@ -5,6 +5,7 @@ import { Eye, EyeClosed } from "lucide-react";
 import { useEffect } from "react";
 import { usePopup } from "../context/usePopup";
 
+// Preserves the sliding two-panel layout while submitting credentials to auth routes.
 const LoginSignUp = () => {
   const [showPass, setShowpass] = useState(false);
   const [samePass, setSamepass] = useState(true);
@@ -17,13 +18,13 @@ const LoginSignUp = () => {
       navigate("/homepage", { replace: true });
     }
   });
-  // state for changing the signUp/login interface--
+  // Controls which of the existing sign-in and sign-up panels is visible.
   const [isSignUp, setIsSignUp] = useState(false);
 
-  // api for signUp user --
+  // Register the submitted profile and establish the session returned by the server.
   const signUp = async (user) => {
     try {
-      //fetching api --
+      // Send the credentials as JSON and include cookies for the session response.
       const response = await fetch(
         `${import.meta.env.VITE_API_URL}/auth/register`,
         {
@@ -36,7 +37,7 @@ const LoginSignUp = () => {
         },
       );
 
-      //converting the data in readable format
+      // Read the API response so validation messages can be shown in the popup.
       const data = await response.json();
 
       if (!response.ok) {
@@ -55,10 +56,10 @@ const LoginSignUp = () => {
     }
   };
 
-  // api for signIn user --
+  // Authenticate an existing account and establish its cookie-backed session.
   const signIn = async (user) => {
     try {
-      //fetching api --
+      // Send the credentials as JSON and include cookies for the session response.
       const response = await fetch(
         `${import.meta.env.VITE_API_URL}/auth/login`,
         {
@@ -71,7 +72,7 @@ const LoginSignUp = () => {
         },
       );
 
-      //converting the data in readable format
+      // Read the API response so authentication messages can be shown in the popup.
       const data = await response.json();
 
       if (!response.ok) {
@@ -90,7 +91,7 @@ const LoginSignUp = () => {
     }
   };
 
-  //handling the data of user login---
+  // Read the named sign-in fields and pass them to the login request.
   const loginHandler = async (e) => {
     e.preventDefault();
     const user = {
@@ -101,7 +102,7 @@ const LoginSignUp = () => {
     await signIn(user);
   };
 
-  //handles the data of user signup ----
+  // Confirm both password entries before sending the registration request.
   const signupHandler = async (e) => {
     e.preventDefault();
     if (e.target.pass1.value !== e.target.password.value) {

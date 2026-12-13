@@ -1,3 +1,4 @@
+// Validates the session cookie and attaches its JWT claims to the request.
 const jwt = require("jsonwebtoken");
 
 const authMiddleware = (req,res,next) =>{

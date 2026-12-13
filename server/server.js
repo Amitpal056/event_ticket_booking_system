@@ -1,3 +1,4 @@
+// Connect to MongoDB before opening the HTTP server.
 const connecDB = require("./config/mongoDB");
 const app = require("./app");
 

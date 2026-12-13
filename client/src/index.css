@@ -1,5 +1,6 @@
 @import "tailwindcss";
 
+/* Hide scrollbar chrome while preserving scrolling in drawer and navigation regions. */
 .no-scrollbar {
   scrollbar-width: none;
 }

@@ -1,3 +1,4 @@
+// Defines the application's routes and provides authentication and dialog state to each page.
 import { Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import PopupProvider from "./components/PopupProvider";

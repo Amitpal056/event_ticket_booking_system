@@ -1,3 +1,4 @@
+// Small reusable control that ends the current authenticated session.
 import React from 'react'
 import {useAuth} from "../context/AuthContext"
 

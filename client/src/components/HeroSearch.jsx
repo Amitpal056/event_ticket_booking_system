@@ -7,6 +7,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 
+// Collects optional filters and replaces the homepage event list with API results.
 export default function HeroSearch({ onSearchResults, onClearFilters }) {
   const [isSearching, setIsSearching] = useState(false);
   const [searchError, setSearchError] = useState("");
@@ -37,6 +38,7 @@ export default function HeroSearch({ onSearchResults, onClearFilters }) {
   const handleSearch = async (event) => {
     event.preventDefault();
 
+    // Only include fields the user supplied so each filter can be used independently.
     const formData = new FormData(event.currentTarget);
     const params = new URLSearchParams();
     const name = formData.get("name")?.trim();

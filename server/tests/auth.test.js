@@ -10,6 +10,7 @@ const User = require("../models/User");
 
 let mongoServer;
 
+// Each test runs against an isolated in-memory MongoDB database.
 beforeAll(async () => {
   // Pin a stable MongoDB release; the mongodb-memory-server default can move
   // ahead of the MongoDB driver bundled with the installed Mongoose version.

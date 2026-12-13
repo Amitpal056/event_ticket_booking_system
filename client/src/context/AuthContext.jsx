@@ -1,3 +1,4 @@
+// Shares the signed-in user and session actions across the frontend.
 import React, { createContext, useContext, useState } from "react";
 import { useEffect } from "react";
 const AuthContext = createContext();
@@ -21,6 +22,7 @@ export const AuthProvider = ({ children }) => {
     }
   };
   const checkAuth = async () => {
+    // Restore the current session from the server's HTTP-only cookie on page load.
     try {
       const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/me`, {
         method: "GET",

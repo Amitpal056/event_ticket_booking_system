@@ -4,11 +4,14 @@ import { usePopup } from "../context/usePopup";
 
 const today = new Date().toISOString().split("T")[0];
 
+// Collects the event fields in the format expected by POST /events.
 const AdminEventModal = ({ isOpen, onClose }) => {
+
   const { showAlert } = usePopup();
   const [error, setError] = useState(false);
   if (!isOpen) return null;
 
+  // Submit the event form and close the modal after a successful response.
   const addEvents = async (events) => {
     try {
       const response = await fetch(`${import.meta.env.VITE_API_URL}/events`, {
@@ -34,6 +37,7 @@ const AdminEventModal = ({ isOpen, onClose }) => {
     }
   };
 
+  // Match the field names expected by the event creation endpoint.
   const eventAddhandler = async (e) => {
     e.preventDefault();
     const event = {

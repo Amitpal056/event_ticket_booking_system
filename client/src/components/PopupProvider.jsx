@@ -1,3 +1,4 @@
+// Converts alert/confirm calls into promises and renders one shared popup at a time.
 import { useState } from "react";
 import { PopupContext } from "../context/popupContext";
 import PopUp from "./PopUp";
@@ -5,6 +6,7 @@ import PopUp from "./PopUp";
 const PopupProvider = ({ children }) => {
   const [popup, setPopup] = useState(null);
 
+  // Resolve each alert promise after the user dismisses its notice.
   const showAlert = (message, options = {}) =>
     new Promise((resolve) => {
       setPopup({
@@ -16,6 +18,7 @@ const PopupProvider = ({ children }) => {
       });
     });
 
+  // Return the user's choice so destructive actions can wait for confirmation.
   const showConfirm = (message, options = {}) =>
     new Promise((resolve) => {
       setPopup({

@@ -1,3 +1,4 @@
+// Opens the Mongoose connection using the configured database URI.
 const mongoose = require("mongoose");
 
 const connectDB = async () => {

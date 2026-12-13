@@ -11,6 +11,7 @@ import {
 
 
 
+// Shows the signed-in user's identity and opens the main event/booking actions.
 const Navbar = ({ onOpenBookings, onOpenCreateModal }) => {
   const showAdmin = useRef(false);
   const { logout, user } = useAuth();
@@ -23,7 +24,7 @@ const Navbar = ({ onOpenBookings, onOpenCreateModal }) => {
 
   return (
     <header className="sticky top-0 z-40 bg-[#12131c]/95 backdrop-blur-md border-b border-slate-800/80 transition-all duration-300">
-      {/* Top Row: Brand, Quick Search, Actions & Profile */}
+      {/* Brand and signed-in account controls. */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         {/* Brand Logo */}
         <div className="flex items-center gap-2.5 cursor-pointer group">
@@ -66,7 +67,7 @@ const Navbar = ({ onOpenBookings, onOpenCreateModal }) => {
         </div>
       </div>
 
-      {/* Sub-Navigation Row */}
+        {/* Shortcuts to event browsing, bookings, and admin event creation. */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-12 flex items-center justify-between text-sm border-t border-slate-800/50">
         <nav className="flex items-center gap-6 overflow-x-auto no-scrollbar">
           <button

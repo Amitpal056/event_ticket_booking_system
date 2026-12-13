@@ -1,3 +1,4 @@
+// Renders the shared alert or yes/no confirmation dialog above the current page.
 import { AlertCircle, CircleHelp, X } from "lucide-react";
 
 const PopUp = ({ popup, onResolve }) => {
@@ -20,6 +21,7 @@ const PopUp = ({ popup, onResolve }) => {
         role={isConfirm ? "alertdialog" : "dialog"}
         className="w-full max-w-sm rounded-2xl border border-slate-700 bg-[#1b1d2b] p-5 text-left shadow-2xl shadow-black/40"
       >
+        {/* Use dialog semantics and labels so assistive technology can identify the message. */}
         <div className="flex items-start gap-3">
           <div className="mt-0.5 rounded-full bg-purple-500/15 p-2 text-purple-300">
             <Icon size={19} aria-hidden="true" />

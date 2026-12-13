@@ -1,8 +1,11 @@
+// Stores event details, ticket capacity, and booked-seat totals.
 const mongoose = require("mongoose");
 
+// Schema for public event details and current ticket inventory.
 const eventSchema = new mongoose.Schema(
   {
     eventCode: {
+      // Unique identifier that can also be used in event search.
       type: String,
       unique : true
     },
@@ -23,6 +26,7 @@ const eventSchema = new mongoose.Schema(
       trim: true,
     },
     date: {
+      // Calendar date and local start time are stored separately.
       type: Date,
       required: true,
     },
@@ -36,10 +40,12 @@ const eventSchema = new mongoose.Schema(
       min: 0,
     },
     seats : {
+      // Total venue capacity for this event.
       type : Number,
       min : 1
     },
     bookedSeats : {
+      // Number of seats currently reserved by confirmed bookings.
       type : Number,
       default : 0
     },

@@ -1,3 +1,4 @@
+// Signs the user identifier and role used by the auth and admin middleware.
 const jwt = require("jsonwebtoken");
 
 const generateToken = (userId, userRole) => {

@@ -2,10 +2,7 @@ import { useState } from "react";
 import { X, Minus, Plus } from "lucide-react";
 import { usePopup } from "../context/usePopup";
 
-/**
- * Dummy Book Tickets Modal
- * Static/placeholder display with entrance & button animations.
- */
+// Lets the user choose a ticket quantity and submits the booking to the server.
 const BookingModal = ({ isOpen, event, onClose }) => {
   const { showAlert } = usePopup();
   const [seatNumbers, setSeatNumber] = useState(1);

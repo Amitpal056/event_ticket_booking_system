@@ -1,0 +1,30 @@
+PS C:\Visual Studio Code\resume_project\Event_ticket_booking_system\server> npm test
+
+> server@1.0.0 test
+> jest --runInBand
+
+ PASS  tests/auth.test.js
+  POST /auth/register
+    √ should register a new user successfully (174 ms)
+    √ should reject registration if required fields are missing (7 ms)
+    √ should reject an invalid email address (8 ms)
+    √ should reject a password shorter than 8 characters (5 ms)
+    √ should reject registration if email already exists (11 ms)
+    √ should store the password in hashed format (193 ms)
+    √ should not expose password in the response (106 ms)
+    √ should store email in lowercase and trim whitespace (116 ms)
+
+ PASS  tests/events.test.js
+  /events
+    √ requires authentication and admin access to create events (22 ms)
+    √ admin can create a valid event and invalid event data is rejected (15 ms)
+    √ authenticated users can list events including past events (15 ms)
+    √ searches by event name or code and applies venue, category, date, and price filters (32 ms)
+    √ admin can update and delete events; regular users cannot update them (25 ms)
+
+Test Suites: 2 passed, 2 total
+Tests:       13 passed, 13 total
+Snapshots:   0 total
+Time:        5.426 s
+Ran all test suites.
+PS C:\Visual Studio Code\resume_project\Event_ticket_booking_system\server>

@@ -9,6 +9,7 @@ import UpdateEvent from '../components/UpdateEvent';
 
 const DUMMY_CATEGORIES = ['All', 'Concert', 'Conference', 'Sports', 'Theatre'];
 
+// Combine the calendar day and separate time field to compare a local event start.
 const getEventStartTime = (event) => {
   if (!event?.date) return Number.POSITIVE_INFINITY;
   const date = new Date(event.date).toISOString().slice(0, 10);
@@ -16,6 +17,7 @@ const getEventStartTime = (event) => {
 };
 
 export default function Homepage() {
+  // Owns the event list and the state that opens the page's booking/admin panels.
   const [deletedEvent, setDeletedEvent] = useState();
   const [selectedCat, setSelectedCat] = useState('all');
   const [events, setEvents] = useState([]);
@@ -28,6 +30,7 @@ export default function Homepage() {
   const [updateEvent, setUpdateEvent] = useState(false);
 
   const fetchEvents = async () => {
+    // Load the full event collection; filtering and past-event ordering happen below.
     try {
       const response = await fetch(`${import.meta.env.VITE_API_URL}/events`, {
         method: 'GET',
@@ -62,7 +65,7 @@ export default function Homepage() {
     return firstStart - secondStart;
   });
 
-  // Keep upcoming events first and place events that have started at the end.
+  // Sort upcoming events first, then keep started events at the end in date/time order.
   const filteredEvents = sortedEvents.filter(
     (event) => selectedCat === 'all' || event.category?.toLowerCase() === selectedCat
   );
@@ -80,7 +83,7 @@ export default function Homepage() {
           onClearFilters={() => setSelectedCat("all")}
         />
 
-        {/* 2. Added min-h-[600px] so the page height doesn't collapse and jump to top */}
+        {/* Reserve space for results so the page layout remains steady while browsing. */}
         <section className="mt-10 min-h-[600px]">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
@@ -109,7 +112,7 @@ export default function Homepage() {
             </div>
           </div>
 
-          {/* 4-Card Grid */}
+          {/* Responsive grid for the filtered and time-sorted event cards. */}
           <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {filteredEvents.length > 0 ? (
               filteredEvents.map((event) => (

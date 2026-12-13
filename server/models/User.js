@@ -1,3 +1,4 @@
+// Stores account credentials and the role used for protected admin actions.
 const mongoose = require("mongoose");
 
 const userSchema = mongoose.Schema(
@@ -16,6 +17,7 @@ const userSchema = mongoose.Schema(
       required: true,
     },
     role : {
+      // Admin role gates event management; new accounts are regular users.
       type : String,
       enum : ["user","admin"],
       default : "user"

@@ -1,7 +1,9 @@
+// Implements event creation, search, listing, admin updates, and seat operations.
 const mongoose = require("mongoose");
 const eventModel = require("../models/Event");
 const bookingModel = require("../models/Booking");
 
+// Form/API field names accepted when creating or updating an event.
 const eventFields = [
   "eventName",
   "eventVenue",
@@ -12,6 +14,7 @@ const eventFields = [
   "eventTime",
   "eventSeats",
 ];
+// Maps form field names to the model's stored property names.
 const fieldMap = {
   eventName: "name",
   eventVenue: "venue",
@@ -24,6 +27,7 @@ const fieldMap = {
 };
 
 const hasEventStarted = (event) => {
+  // The event's calendar date and start time are stored in separate fields.
   if (!event?.date) return false;
   const eventDay = new Date(event.date).toISOString().slice(0, 10);
   const startTime = new Date(`${eventDay}T${event.time || "00:00"}:00`);
@@ -72,6 +76,7 @@ const validateEvent = (body, partial = false) => {
 
 const createEvent = async (req, res) => {
   try {
+    // Convert the form's event-prefixed field names to the model's field names.
     const event = await eventModel.findOne({ eventCode: req.body.eventCode });
     if (event) {
       return res.status(409).json({
@@ -124,6 +129,7 @@ const listEvents = async (req, res) => {
 
 const searchEvents = async (req, res) => {
   try {
+    // Combine every supplied filter; name searches match either name or event code.
     const filter = {};
     for (const field of ["venue", "category"]) {
       if (req.query[field])
@@ -183,7 +189,7 @@ const updateEvent = async (req, res) => {
       .json({ success: false, message: "Invalid event id" });
   }
 
-  //map incoming req.body key
+  // Map form keys to schema keys and ignore empty fields so partial edits work.
   const updates = Object.fromEntries(
     Object.entries(fieldMap)
       .filter(([bodyKey]) => {
@@ -200,13 +206,13 @@ const updateEvent = async (req, res) => {
     });
   }
 
-  // Validate using schema field name
+  // Validate the mapped values before converting them to schema types.
   const validationError = validateEvent(updates, true);
   if (validationError) {
     return res.status(400).json({ success: false, message: validationError });
   }
 
-  // format values to match mongoDB type
+  // Convert and normalize values before passing them to Mongoose.
   if (updates.name) updates.name = updates.name.trim();
   if (updates.venue) updates.venue = updates.venue.trim();
   if (updates.category)
@@ -217,6 +223,7 @@ const updateEvent = async (req, res) => {
   if (updates.date) updates.date = new Date(updates.date);
 
   try {
+    // Check the original event start before allowing any changes to it.
     const currentEvent = await eventModel.findById(req.params.id);
     if (!currentEvent) {
       return res
@@ -284,6 +291,7 @@ const addSeats = async (req, res) => {
       .status(400)
       .json({ success: false, message: "Invalid event id" });
   try {
+    // Load first so the request can be rejected after the event's start time.
     const event = await eventModel.findById(req.params.id);
     if (!event)
       return res
@@ -317,6 +325,7 @@ const bookEvent = async (req, res) => {
       .status(400)
       .json({ success: false, message: "Invalid event id" });
   try {
+    // Create a booking record and increment the event's booked-seat count.
     const event = await eventModel.findById(req.params.id);
     if (!event)
       return res

@@ -1,9 +1,11 @@
+// Handles account validation, password hashing, session-cookie creation, and sign-out.
 const User = require("../models/User");
 const bcrypt = require("bcrypt");
 const generateToken = require("../utils/generateToken");
 
 const userSignin = async (req, res) => {
   try {
+    // Normalize email consistently with registration before looking up the account.
     const email = typeof req.body.email === "string" ? req.body.email.trim().toLowerCase() : "";
     const password = req.body.password;
     if (!email || typeof password !== "string") {
@@ -14,6 +16,7 @@ const userSignin = async (req, res) => {
       return res.status(401).json({ success: false, message: "Invalid username or password" });
     }
     const userData = user.toObject();
+    // Never return the stored password hash to the browser.
     delete userData.password;
     userData.id = user._id.toString();
     res.cookie("token", generateToken(user._id, user.role), {
@@ -27,6 +30,7 @@ const userSignin = async (req, res) => {
 
 const userSignup = async (req, res) => {
   try {
+    // Accept both form name conventions and store a normalized email address.
     const name = typeof req.body.name === "string" ? req.body.name.trim() :
       (typeof req.body.fullname === "string" ? req.body.fullname.trim() : "");
     const email = typeof req.body.email === "string" ? req.body.email.trim().toLowerCase() : "";
@@ -45,6 +49,7 @@ const userSignup = async (req, res) => {
     }
     const user = await User.create({ name, email, password: await bcrypt.hash(password, 10) });
     const userData = user.toObject();
+    // Keep the password hash private while returning the new user's profile.
     delete userData.password;
     userData.id = user._id.toString();
     res.cookie("token", generateToken(user._id, user.role), {
@@ -61,6 +66,7 @@ const userSignup = async (req, res) => {
 
 const userAuth = async (req, res) => {
   try {
+    // Reload the profile from the database instead of trusting cookie data alone.
     const user = await User.findById(req.user.userId).select("-password");
     if (!user) return res.status(401).json({ success: false, message: "Unauthorized user" });
     return res.status(200).json({ success: true, message: "Valid user", user });
@@ -71,6 +77,7 @@ const userAuth = async (req, res) => {
 
 const userLogout = (req,res) => {
   try{
+    // Clear the same cookie attributes used when setting the session token.
     res.clearCookie('token',{
       httpOnly : true,
       secure : process.env.ENVIRONMENT !== "development",

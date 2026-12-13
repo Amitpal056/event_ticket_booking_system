@@ -2,15 +2,13 @@ import {useEffect, useState} from "react";
 import { X } from "lucide-react";
 import { usePopup } from "../context/usePopup";
 
-/**
- * Dummy My Bookings Quick View Panel
- */
+// Loads the current user's bookings and supports cancellation before event start.
 const MyBookingsDrawer = ({ isOpen, onClose }) => {
   const { showAlert, showConfirm } = usePopup();
   const [bookings,setBookings] = useState();
   const [reRender, setReRender] = useState(false);
 
-  //for date formatting 
+  // Format the date portion consistently with the calendar date stored for the event.
    const formatDate = (dateString) => {
     if (!dateString) return "";
     return new Date(dateString).toLocaleDateString("en-US", {
@@ -21,11 +19,12 @@ const MyBookingsDrawer = ({ isOpen, onClose }) => {
     });
   };
 
-  //getting today's date--
+  // Used with each event's separate time field to decide whether cancellation is allowed.
   let today = new Date();
   
 
   const fetchBooking = async () => {
+    // Load only the current user's bookings through the authenticated endpoint.
     try {
       const response = await fetch(
         `${import.meta.env.VITE_API_URL}/bookings/me`,
@@ -47,8 +46,8 @@ const MyBookingsDrawer = ({ isOpen, onClose }) => {
   };
 
   const cancelBooking = async (id) => {
+    // The server verifies ownership and event timing before cancelling.
     try {
-      console.log(id)
       const response = await fetch(
         `${import.meta.env.VITE_API_URL}/bookings/${id}/cancel`,
         {
@@ -131,12 +130,11 @@ const MyBookingsDrawer = ({ isOpen, onClose }) => {
                   </span>
                   {item.status === "confirmed" ? <button
                   onClick={async ()=>{
-                    //for matching the today date to event 
+                    // Join the event's calendar date and time before checking its start.
                     const eventDate = new Date(item.event.date);
                     const dateStr = eventDate.toISOString().split("T")[0];  
                     const eventDateTime =  new Date(`${dateStr}T${item.event.time}:00`)
-                    console.log(eventDateTime,today)
-                    //if cancellation allowed or not --
+                    // Reject cancellation once the event has begun.
                     if(eventDateTime <= today){
                       await showAlert("Event has started/passed");
                       return;

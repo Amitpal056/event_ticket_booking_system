@@ -1,3 +1,4 @@
+// Gives components access to the app-wide alert and confirmation dialogs.
 import { useContext } from "react";
 import { PopupContext } from "./popupContext";
 

@@ -1,0 +1,411 @@
+# Review event ticket booking files
+
+> hello i want you to go through all of my files in event ticket booking system do not change anything until i ask from you
+
+<details><summary>4 previous messages</summary>
+
+> I’ll review the project files without editing anything, then summarize the structure and how the main parts fit together.
+>
+> <details><summary>Ran 2 commands</summary>
+>
+> - Ran `Get-ChildItem -Force; rg --files -g '!node_modules' -g '!dist' -g '!build'`
+> - Ran ``$files = rg --files -g '!node_modules' -g '!dist' -g '!build' | Where-Object { $_ -notmatch 'package-lock\.json$' }; foreach ($file in $files) { Write-Output "`n===== $file ====="; if ($file -like '*.pdf') { continue }; Get-Content -LiteralPath $file }``
+>
+> </details>
+>
+> The repository is small enough to map fully. The first combined read was truncated, so I’m going through the remaining files in smaller groups to avoid missing details. I’m still only reading.
+>
+> <details><summary>Ran 4 commands</summary>
+>
+> - Ran ``$files = @('server/server.js','server/routes/authRoute.js','server/routes/eventRoute.js','server/routes/bookingRoute.js','server/controller/authController.js','server/controller/bookingController.js','server/models/User.js','server/models/Event.js','server/models/Booking.js','server/utils/generateToken.js','server/tests/auth.test.js','server/tests/events.test.js'); foreach ($file in $files) { Write-Output "`n===== $file ====="; Get-Content -LiteralPath $file }``
+> - Ran ``$files = @('client\src\App.jsx','client\src\main.jsx','client\src\context\AuthContext.jsx','client\src\pages\Homepage.jsx','client\src\pages\LoginSignUp.jsx','client\src\utils\protectedRoute.jsx'); foreach ($file in $files) { Write-Output "`n===== $file ====="; Get-Content -LiteralPath $file }``
+> - Ran ``$files = @('client\src\components\HeroSearch.jsx','client\src\components\EventCard.jsx','client\src\components\Navbar.jsx','client\src\components\UpdateEvent.jsx','client\src\index.css','client\index.html','client\package.json','client\vite.config.js','client\eslint.config.js','server\controller\eventController.js','server\controller\authController.js','server\routes\eventRoute.js','server\routes\bookingRoute.js','server\models\Event.js','server\models\Booking.js','server\utils\generateToken.js'); foreach ($file in $files) { Write-Output "`n===== $file ====="; Get-Content -LiteralPath $file }``
+> - Ran `Get-Content server\models\User.js; Get-Content server\controller\bookingController.js; Get-Content server\routes\authRoute.js; Get-Content server\middlewares\authMiddleware.js; Get-Content server\config\mongoDB.js; Get-Content Readme.md; git status --short; Get-ChildItem -Force server,client | Select-Object FullName,Length`
+>
+> </details>
+</details>
+
+I’ve reviewed the project’s source files, configuration, tests, README, and prompt files. I made **no changes**.
+
+The project has a React/Vite frontend in `client` and an Express/Mongoose backend in `server`. The frontend handles sign-in, event browsing, booking, and admin event controls. The backend provides authentication, event, and booking routes, with MongoDB models and Jest tests.
+
+I also noticed existing uncommitted changes in `HeroSearch.jsx`, `bookingController.js`, and `eventController.js`. I left them untouched. The dependency lockfiles and the PDF prompt are present; I haven’t inspected their full contents, and I didn’t read `.env` values or generated/dependency folders.
+
+I’m ready to answer questions about the code or make changes when you ask.
+
+> explore my heroSearch.jsx again
+
+<details><summary>2 previous messages</summary>
+
+> I’ll reread just `HeroSearch.jsx` and describe what it currently does, including the edits already present in the file.
+>
+> <details><summary>Explored a file</summary>
+>
+> - Read `./client/src/components/HeroSearch.jsx`
+>
+> </details>
+</details>
+
+`HeroSearch.jsx` renders a styled event search banner with:
+
+- Text inputs for event name and venue
+- Start and end date inputs, both restricted to today or later
+- A price range dropdown with options `<= 100`, `100 - 500`, `500-1000`, and `> 1000`
+- A **Search Events** button
+
+At the moment, these controls are visual only: the inputs have no state or form submission, and the button has no click handler, so they don’t filter events. The price dropdown’s `defaultValue` is `$0 - $200`, which doesn’t match any of its current options. I haven’t changed the file.
+
+> you are reading wrong data read it again
+
+<details><summary>2 previous messages</summary>
+
+> I’ll fetch the file again from the workspace and check its current diff, since the version I just read may not match what you’re seeing.
+>
+> <details><summary>Ran a command</summary>
+>
+> - Ran `Get-Content -Raw -LiteralPath client\src\components\HeroSearch.jsx; git diff -- client/src/components/HeroSearch.jsx`
+>
+> </details>
+</details>
+
+I reread `client/src/components/HeroSearch.jsx` from the workspace. It still contains the same version: the price options are `<= 100`, `100 - 500`, `500-1000`, and `> 1000`, while `defaultValue` is `$0 - $200`.
+
+If your editor shows different content, it may have unsaved changes that aren’t visible in the file on disk. Save the file and I can read that version.
+
+> now listen i want to make this functionality work like if user click on search events then data will be fetched from api events/search from backend with get methods and it is not required that user must have to fill all fields
+
+<details><summary>4 previous messages</summary>
+
+> I’ll connect the search form to the existing authenticated `GET /events/search` endpoint. Each field will be optional; the form will send only values the user entered, then show the returned events on the homepage.
+>
+> <details><summary>Edited 2 files, ran a command</summary>
+>
+> - Ran `Get-Content -Raw -LiteralPath client\src\components\HeroSearch.jsx; git status --short`
+> - Wrote `./client/src/components/HeroSearch.jsx` (+61 -13)
+> - Wrote `./client/src/pages/Homepage.jsx` (+1 -1)
+>
+> </details>
+>
+> The form now builds a query from only the fields the user provides and calls the search endpoint with cookies. I’ve connected its results to the homepage event list; I’m checking the endpoint’s query names and the resulting diff now.
+>
+> <details><summary>Edited a file, ran 4 commands</summary>
+>
+> - Ran `git diff -- client/src/components/HeroSearch.jsx client/src/pages/Homepage.jsx; rg -n "searchEvents|router.get\(\"/search|const Event|const eventModel|filter\.date" server/controller/eventController.js server/routes/eventRoute.js`
+> - Ran `git diff -- client/src/components/HeroSearch.jsx client/src/pages/Homepage.jsx`
+> - Ran `rg -n 'searchEvents|router.get|const Event|const eventModel|filter\.date' server/controller/eventController.js server/routes/eventRoute.js`
+> - Ran `Get-Content server\controller\eventController.js | Select-Object -Skip 115 -First 55; Get-Content server\app.js | Select-Object -Last 15`
+> - Wrote `./server/controller/eventController.js` (+1 -1)
+>
+> </details>
+</details>
+
+Search now sends a `GET` request to `/events/search` when **Search Events** is clicked. All fields are optional; it sends only the filters the user selected and displays the returned events on the homepage. The price ranges are mapped to `minPrice` and `maxPrice`.
+
+I also fixed the search controller’s undefined `Event` reference so it queries the existing event model. Changes are in [HeroSearch.jsx](</C:/Visual Studio Code/resume_project/Event_ticket_booking_system/client/src/components/HeroSearch.jsx>), [Homepage.jsx](</C:/Visual Studio Code/resume_project/Event_ticket_booking_system/client/src/pages/Homepage.jsx>), and [eventController.js](</C:/Visual Studio Code/resume_project/Event_ticket_booking_system/server/controller/eventController.js>). I didn’t run tests.
+
+> when i am searching by event name or event code it is not showing events ... remove this issue
+
+<details><summary>2 previous messages</summary>
+
+> I’ll trace the search field through the request and backend query, then update it so that one search term matches either the event name or event code.
+>
+> <details><summary>Edited a file, ran 2 commands</summary>
+>
+> - Ran `Get-Content client\src\components\HeroSearch.jsx; Get-Content server\controller\eventController.js | Select-Object -Skip 115 -First 55; Get-Content client\src\pages\Homepage.jsx | Select-Object -Skip 10 -First 65`
+> - Wrote `./server/controller/eventController.js` (+8 -1)
+> - Ran `Get-Content server\controller\eventController.js | Select-Object -Skip 118 -First 20; git diff -- server/controller/eventController.js client/src/components/HeroSearch.jsx`
+>
+> </details>
+</details>
+
+Event name searches now also match `eventCode`, case-insensitively. The existing venue, date, and price filters still apply alongside the name/code match.
+
+Updated [eventController.js](</C:/Visual Studio Code/resume_project/Event_ticket_booking_system/server/controller/eventController.js>). I didn’t run tests.
+
+> implement a clear filter button for showing all events again
+
+<details><summary>2 previous messages</summary>
+
+> I’ll add a **Clear filters** button that resets the inputs and reloads the unfiltered upcoming event list through `/events/search`.
+>
+> <details><summary>Edited 2 files, explored a file, ran a command</summary>
+>
+> <details><summary>Explored a file</summary>
+>
+> - Read `./client/src/components/HeroSearch.jsx`
+>
+> </details>
+>
+> - Wrote `./client/src/components/HeroSearch.jsx` (+37 -17)
+>
+> - Wrote `./client/src/components/HeroSearch.jsx` (+2 -1)
+>
+> - Wrote `./client/src/pages/Homepage.jsx` (+4 -1)
+>
+> - Ran `git diff -- client/src/components/HeroSearch.jsx client/src/pages/Homepage.jsx;`
+>
+> </details>
+</details>
+
+Added **Clear filters**. It resets the search fields, clears the selected category, and fetches the unfiltered upcoming events from `/events/search`.
+
+Updated [HeroSearch.jsx](</C:/Visual Studio Code/resume_project/Event_ticket_booking_system/client/src/components/HeroSearch.jsx>) and [Homepage.jsx](</C:/Visual Studio Code/resume_project/Event_ticket_booking_system/client/src/pages/Homepage.jsx>).
+
+> now i want to make you a final change in event listing every events must be showed on event card only but there are some conditions&#x20;
+> &#x20;1.) past events according to day and time should be shown at the last by sorting&#x20;
+> 2.) past events book tickets button should be disabled
+
+<details><summary>4 previous messages</summary>
+
+> I’ll update the listing so it includes past events, sort upcoming events first by date and time with past events afterward, and disable booking for events whose start time has passed. I’ll apply the same ordering to search results.
+>
+> <details><summary>Edited 3 files, ran a command</summary>
+>
+> - Ran `Get-Content client\src\pages\Homepage.jsx; Get-Content client\src\components\EventCard.jsx | Select-Object -Skip 1 -First 210; Get-Content server\controller\eventController.js | Select-Object -Skip 55 -First 125`
+> - Wrote `./client/src/pages/Homepage.jsx` (+21 -3)
+> - Wrote `./client/src/components/EventCard.jsx` (+4 -3)
+> - Wrote `./server/controller/eventController.js` (+4 -5)
+> - Wrote `./client/src/pages/Homepage.jsx` (+6 -1)
+>
+> </details>
+>
+> Past events are now included in both the regular listing and search results. I’ve added client-side sorting so future events come first by date and time, and the card disables booking once an event has started. I’m reviewing the final diff for scope.
+>
+> <details><summary>Ran a command</summary>
+>
+> - Ran `git diff -- client/src/pages/Homepage.jsx client/src/components/EventCard.jsx server/controller/eventController.js`
+>
+> </details>
+</details>
+
+Event listings and search results now include past events. Cards sort upcoming events first by date and time, followed by past events. A 30-second clock refresh keeps the booking button’s status current; once an event starts, its button is disabled and labeled **Event Started**.
+
+Updated [Homepage.jsx](</C:/Visual Studio Code/resume_project/Event_ticket_booking_system/client/src/pages/Homepage.jsx>), [EventCard.jsx](</C:/Visual Studio Code/resume_project/Event_ticket_booking_system/client/src/components/EventCard.jsx>), and [eventController.js](</C:/Visual Studio Code/resume_project/Event_ticket_booking_system/server/controller/eventController.js>). I didn’t run tests.
+
+> now everything is done now you have to run tests and do not such changes in functionaliy and apis working all things is working perfectly in server folder
+
+<details><summary>4 previous messages</summary>
+
+> I’ll run the existing server test suite as-is and report the results. I won’t change any code or API behavior.
+>
+> <details><summary>Ran a command</summary>
+>
+> - Ran `npm test`
+>
+> </details>
+>
+> The test runner is blocked while `mongodb-memory-server` tries to launch MongoDB and gets `spawn EPERM`. I’m waiting for Jest to finish reporting, then I’ll retry with the required process permission if the sandbox is the cause.
+>
+> <details><summary>Ran a command</summary>
+>
+> - Ran `npm test`
+>
+> </details>
+</details>
+
+The server test suite ran, and **all 13 tests failed**. I made no code changes.
+
+The failures appear to come from mismatches between the tests and the current API/model setup:
+
+- Tests call `/api/auth/...` and `/api/events`, but the server mounts routes at `/auth` and `/events`, so those requests return 404.
+- Event test data uses category `Music` and omits `time`, while the model requires a supported category and a time.
+
+The first run hit a sandbox `spawn EPERM` when starting the test database; the retry completed and produced these results.
+
+> improve everything but remember do not change any core login in the code that i have implemented because everything is working very well
+
+<details><summary>8 previous messages</summary>
+
+> I’ll keep the login and signup implementation untouched. I’m checking the project’s current state and guidance first; the recent test failures suggest the tests may need to be aligned with the APIs you want to keep working.
+>
+> What scope do you mean by “improve everything”? Login/signup core will stay untouched.
+> - Improve the whole app and make existing tests pass without changing API contracts (recommended)
+> - Only align tests with the current APIs; leave app code unchanged
+> - Review the project and report recommendations before changing anything
+>
+> <details><summary>Ran a command</summary>
+>
+> - Ran `Get-ChildItem -Path . -Filter AGENTS.md -Recurse -File | Select-Object -ExpandProperty FullName; git status --short; rg --files -g '!node_modules' -g '!dist' -g '!package-lock.json'`
+>
+> </details>
+>
+> **What scope do you mean by “improve everything”? Login/signup core will stay untouched.**
+>
+> Only align tests with the current APIs; leave app code unchanged
+>
+> Got it. I’ll update only the server tests to reflect the routes and payloads the app currently implements. I’ll preserve the app code, API behavior, login/signup code, and your existing README/prompt edits.
+>
+> <details><summary>Created a file, edited a file, deleted a file, ran a command</summary>
+>
+> - Ran `Get-Content server\tests\auth.test.js; Get-Content server\tests\events.test.js; Get-Content server\controller\eventController.js; Get-Content server\models\Event.js; Get-Content server\models\User.js; Get-Content server\routes\eventRoute.js; Get-Content server\app.js; Get-Content server\utils\generateToken.js`
+> - Wrote `./server/tests/auth.test.js` (+9 -9)
+> - Deleted `./server/tests/events.test.js` (+0 -82)
+> - Wrote `./server/tests/events.test.js` (+194 -0)
+>
+> </details>
+>
+> I’ve updated only the test fixtures and route paths. I’m rerunning the server suite now; it needs the same MongoDB process permission as the earlier run.
+>
+> <details><summary>Ran 2 commands</summary>
+>
+> - Ran `npm test`
+> - Ran `git status --short; git diff --stat -- server/tests/auth.test.js server/tests/events.test.js; git diff -- server/tests/auth.test.js server/tests/events.test.js`
+>
+> </details>
+</details>
+
+Aligned the server tests with the current API paths and event payload/model fields. I changed only [auth.test.js](</C:/Visual Studio Code/resume_project/Event_ticket_booking_system/server/tests/auth.test.js>) and [events.test.js](</C:/Visual Studio Code/resume_project/Event_ticket_booking_system/server/tests/events.test.js>); login/signup code and app APIs are untouched.
+
+**Verification:** `npm test` passed — 2 suites, 13 tests. Your existing README and prompt changes remain untouched.
+
+> one last update you have to do is make a PopUp.jsx and wherer alert() or window\.confirm() are working implement pop up small window for that in client
+
+<details><summary>6 previous messages</summary>
+
+> I’ll add a reusable `PopUp.jsx` with alert and confirm modes, then replace the browser `alert()` and `window.confirm()` calls across the client. I’ll keep each action’s existing behavior and leave authentication logic unchanged.
+>
+> <details><summary>Created a file, edited 7 files, ran a command</summary>
+>
+> - Ran `rg -n "window\.confirm|\balert\(" client/src; Get-Content client\src\App.jsx; Get-Content client\src\components\BookingModal.jsx; Get-Content client\src\components\MyBookingsDrawer.jsx; Get-Content client\src\components\AdminEventModal.jsx; Get-Content client\src\components\UpdateEvent.jsx; Get-Content client\src\pages\LoginSignUp.jsx`
+> - Wrote `./client/src/components/PopUp.jsx` (+120 -0)
+> - Wrote `./client/src/App.jsx` (+11 -8)
+> - Wrote `./client/src/components/BookingModal.jsx` (+3 -1)
+> - Wrote `./client/src/components/AdminEventModal.jsx` (+3 -1)
+> - Wrote `./client/src/components/UpdateEvent.jsx` (+3 -1)
+> - Wrote `./client/src/components/EventCard.jsx` (+11 -7)
+> - Wrote `./client/src/components/MyBookingsDrawer.jsx` (+10 -4)
+> - Wrote `./client/src/pages/LoginSignUp.jsx` (+8 -6)
+>
+> </details>
+>
+> The reusable popup is now wired into login/signup messages, booking and event success messages, and the existing delete/cancel confirmations. I’m checking for any remaining native dialogs and will run the frontend’s checks.
+>
+> <details><summary>Created 4 files, edited 7 files, deleted a file, ran 4 commands</summary>
+>
+> - Ran `rg -n "window\.confirm|\balert\(" client/src; rg -n "usePopup|PopupProvider|PopUp" client/src`
+> - Ran `npm run build`
+> - Ran `npm run lint`
+> - Ran `npx eslint src/components/PopUp.jsx src/App.jsx`
+> - Deleted `./client/src/components/PopUp.jsx` (+0 -120)
+> - Wrote `./client/src/components/PopUp.jsx` (+72 -0)
+> - Wrote `./client/src/context/popupContext.js` (+3 -0)
+> - Wrote `./client/src/context/usePopup.js` (+10 -0)
+> - Wrote `./client/src/components/PopupProvider.jsx` (+45 -0)
+> - Wrote `./client/src/App.jsx` (+1 -1)
+> - Wrote `./client/src/components/AdminEventModal.jsx` (+1 -1)
+> - Wrote `./client/src/components/BookingModal.jsx` (+1 -1)
+> - Wrote `./client/src/components/EventCard.jsx` (+1 -1)
+> - Wrote `./client/src/components/MyBookingsDrawer.jsx` (+1 -1)
+> - Wrote `./client/src/components/UpdateEvent.jsx` (+1 -1)
+> - Wrote `./client/src/pages/LoginSignUp.jsx` (+1 -1)
+> - Wrote `./client/src/components/AdminEventModal.jsx` (+1 -1)
+> - Wrote `./client/src/components/BookingModal.jsx` (+1 -2)
+> - Wrote `./client/src/components/MyBookingsDrawer.jsx` (+3 -6)
+> - Wrote `./client/src/components/UpdateEvent.jsx` (+1 -2)
+>
+> </details>
+>
+> The browser dialogs have all been replaced. I also corrected hook ordering in the modal components I touched, since adding the popup hook made those existing conditional hook patterns especially fragile. The production build passed; I’m checking the changed popup files and rerunning the build after that adjustment.
+>
+> <details><summary>Edited 6 files, ran 6 commands</summary>
+>
+> - Ran `npm run build`
+> - Ran `npx eslint src/components/PopUp.jsx src/components/PopupProvider.jsx src/context/popupContext.js src/context/usePopup.js src/components/BookingModal.jsx src/components/AdminEventModal.jsx src/components/UpdateEvent.jsx src/components/EventCard.jsx src/components/MyBookingsDrawer.jsx src/pages/LoginSignUp.jsx src/App.jsx`
+> - Wrote `./client/src/App.jsx` (+0 -1)
+> - Wrote `./client/src/components/AdminEventModal.jsx` (+1 -1)
+> - Wrote `./client/src/components/EventCard.jsx` (+1 -1)
+> - Wrote `./client/src/components/MyBookingsDrawer.jsx` (+5 -4)
+> - Wrote `./client/src/components/UpdateEvent.jsx` (+1 -1)
+> - Wrote `./client/src/pages/LoginSignUp.jsx` (+2 -2)
+> - Ran `npx eslint src/components/PopUp.jsx src/components/PopupProvider.jsx src/context/popupContext.js src/context/usePopup.js`
+> - Ran `rg -n "window\.confirm|\balert\(" src`
+> - Ran `npm run build`
+> - Ran `npm run lint`
+>
+> </details>
+</details>
+
+Added a reusable [PopUp.jsx](</C:/Visual Studio Code/resume_project/Event_ticket_booking_system/client/src/components/PopUp.jsx>) for small alert and confirmation dialogs. Replaced native `alert()` and `window.confirm()` calls across the client, including login/signup messages. **Login/signup logic and API calls are unchanged**; only the dialogs changed.
+
+The production build passes, and no native alert or confirm calls remain in `client/src`. Full lint still reports 21 existing issues elsewhere in the client, including `HeroSearch`, `Navbar`, `AuthContext`, and `Homepage`.
+
+> in myBookingsDrawer bookings are overflowed and not scrollable please make them scrollable and do not show scrollbar
+
+<details><summary>2 previous messages</summary>
+
+> I’ll make the bookings list scroll within the drawer and hide the scrollbar, keeping the header and Close button fixed in place.
+>
+> <details><summary>Edited 2 files, ran 2 commands</summary>
+>
+> - Ran `Get-Content client\src\components\MyBookingsDrawer.jsx; rg -n "no-scrollbar|scrollbar" client/src`
+> - Wrote `./client/src/components/MyBookingsDrawer.jsx` (+5 -5)
+> - Wrote `./client/src/index.css` (+8 -0)
+> - Ran `npm run build`
+>
+> </details>
+</details>
+
+The bookings list now scrolls within the drawer, while the header and Close button stay in place. The scrollbar is hidden.
+
+Added the `no-scrollbar` style in [index.css](</C:/Visual Studio Code/resume_project/Event_ticket_booking_system/client/src/index.css>) and applied the scrollable layout in [MyBookingsDrawer.jsx](</C:/Visual Studio Code/resume_project/Event_ticket_booking_system/client/src/components/MyBookingsDrawer.jsx>). The production build passes.
+
+> when admin updates seats by updateEvent.jsx min seat number should be = booked tickets other show an error message
+
+<details><summary>4 previous messages</summary>
+
+> I’ll add a minimum based on the event’s current `bookedSeats` and show an inline error if the admin tries to set total seats lower than that.
+>
+> <details><summary>Ran a command</summary>
+>
+> - Ran `Get-Content client\src\components\UpdateEvent.jsx; Get-Content client\src\models\Event.js`
+>
+> </details>
+>
+> The update form has access to `event.bookedSeats`. I’ll use that as the seat input’s minimum and add an inline validation message, while still allowing the seat field to be left blank.
+>
+> <details><summary>Edited a file, ran 2 commands</summary>
+>
+> - Wrote `./client/src/components/UpdateEvent.jsx` (+31 -6)
+> - Ran `npm run build`
+> - Ran `npx eslint src/components/UpdateEvent.jsx`
+>
+> </details>
+</details>
+
+Updated [UpdateEvent.jsx](</C:/Visual Studio Code/resume_project/Event_ticket_booking_system/client/src/components/UpdateEvent.jsx>): the seat field now uses the current booked ticket count as its minimum and shows an inline error if the admin enters a lower total. The field can still be left blank.
+
+The file passes ESLint, and the production build succeeds.
+
+> admin can not add seats , edit events that has already started
+
+<details><summary>4 previous messages</summary>
+
+> I’ll disable the Add Seats and Edit controls for started events, guard the edit form if an event starts while it’s open, and enforce both restrictions in the server routes too. That way the API also rejects direct requests for started events.
+>
+> <details><summary>Edited 4 files, ran 4 commands</summary>
+>
+> - Ran `rg -n "Add Seats|onEditEvent|const updateEvent|const addSeats|const updateEvent =|const updateEvent" client/src/components/EventCard.jsx client/src/components/UpdateEvent.jsx server/controller/eventController.js; Get-Content client\src\components\EventCard.jsx | Select-Object -Skip 60 -First 165; Get-Content server\controller\eventController.js | Select-Object -Skip 165 -First 125`
+> - Wrote `./client/src/components/EventCard.jsx` (+9 -4)
+> - Wrote `./client/src/components/UpdateEvent.jsx` (+15 -4)
+> - Ran `Get-Content client\src\components\UpdateEvent.jsx | Select-Object -First 225; Get-Content client\src\pages\Homepage.jsx | Select-Object -Skip 105 -First 65`
+> - Wrote `./client/src/pages/Homepage.jsx` (+1 -0)
+> - Wrote `./server/controller/eventController.js` (+26 -0)
+> - Ran `Get-Content server\controller\eventController.js | Select-Object -First 45; Get-Content server\controller\eventController.js | Select-Object -Skip 218 -First 105; rg -n "eventHasStarted|Add Seats|disabled=\{eventHasStarted\}|hasEventStarted|after they have started|Seats cannot" client/src/components/EventCard.jsx client/src/components/UpdateEvent.jsx client/src/pages/Homepage.jsx server/controller/eventController.js`
+> - Ran `Get-Content server\controller\eventController.js | Select-Object -Skip 165 -First 80; Get-Content client\src\components\EventCard.jsx | Select-Object -Skip 245 -First 48; Get-Content server\models\Event.js | Select-Object -First 75`
+>
+> </details>
+>
+> The card controls and edit form now block these actions after the event starts, and the backend returns a conflict response if someone calls the admin endpoints directly. I’m checking the changed files and production build now.
+>
+> <details><summary>Ran 3 commands</summary>
+>
+> - Ran `npm run build`
+> - Ran `npx eslint src/components/EventCard.jsx src/components/UpdateEvent.jsx`
+> - Ran `node --check controller/eventController.js`
+>
+> </details>
+</details>
+
+Admins can no longer add seats to or edit an event once its start time has passed. The card controls and open edit form are disabled, and the backend rejects direct requests for those changes as well.
+
+The changed frontend files pass ESLint and the production build; the backend controller passes `node --check`.

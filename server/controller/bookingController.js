@@ -1,8 +1,10 @@
+// Creates bookings, lists the current user's history, and processes cancellations.
 const mongoose = require("mongoose");
 const Booking = require("../models/Booking");
 const Event = require("../models/Event");
 
 const createBooking = async (req, res) => {
+  // Validate the requested quantity and event identifier before touching inventory.
   const quantity = Number(req.body.quantity);
   if (
     !mongoose.isValidObjectId(req.body.eventId) ||
@@ -30,6 +32,7 @@ const createBooking = async (req, res) => {
       { returnDocument: "after" },
     );
     if (!event) {
+      // Distinguish a missing event, a started event, and insufficient capacity.
       const existing = await Event.findById(req.body.eventId);
       if (!existing)
         return res
@@ -44,6 +47,7 @@ const createBooking = async (req, res) => {
         .json({ success: false, message: "Not enough seats are available" });
     }
     try {
+      // Reserve seats before creating the booking; restore them if creation fails.
       const booking = await Booking.create({
         user: req.user.userId,
         event: event._id,
@@ -86,6 +90,7 @@ const cancelBooking = async (req, res) => {
       .status(400)
       .json({ success: false, message: "Invalid booking id" });
   try {
+    // Match both booking ID and user ID so one user cannot cancel another's booking.
     const booking = await Booking.findOne({
       _id: req.params.id,
       user: req.user.userId,
@@ -114,6 +119,7 @@ const cancelBooking = async (req, res) => {
       return res
         .status(409)
         .json({ success: false, message: "This booking is already cancelled" });
+    // Return the reserved seats after successfully marking the booking cancelled.
     await Event.updateOne(
       { _id: booking.event._id },
       { $inc: { bookedSeats: -booking.quantity } },

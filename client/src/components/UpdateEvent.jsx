@@ -4,6 +4,7 @@ import { usePopup } from "../context/usePopup";
 
 const today = new Date().toISOString().split("T")[0];
 
+// Sends only fields entered by the admin and prevents reducing capacity below bookings.
 const UpdateEvent = ({ event, isOpen, onClose, eventHasStarted = false }) => {
   const { showAlert } = usePopup();
   const [error, setError] = useState(false);
@@ -42,6 +43,7 @@ const UpdateEvent = ({ event, isOpen, onClose, eventHasStarted = false }) => {
 
   const updateHandler = async (e) => {
     e.preventDefault();
+    // Reject edits after the start time and preserve seats already assigned to bookings.
     if (eventHasStarted) {
       await showAlert("This event has already started and can no longer be edited.");
       return;

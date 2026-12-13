@@ -22,6 +22,7 @@ const DUMMY_IMAGES = {
     "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=800&q=80",
 };
 
+// Presents one event and exposes booking/admin actions appropriate to the user.
 const EventCard = ({ event, eventHasStarted, onBookClick, onEventDeleted, onEditEvent }) => {
   const [seatDiv, setSeatDiv] = useState(false);
   const [extraSeats, setExtraSeats] = useState("");
@@ -39,6 +40,7 @@ const EventCard = ({ event, eventHasStarted, onBookClick, onEventDeleted, onEdit
   };
 
   const deleteEvents = async (id) => {
+    // Delete is confirmed by the caller before this request reaches the API.
     try {
       const response = await fetch(
         `${import.meta.env.VITE_API_URL}/events/${id}`,
@@ -63,6 +65,7 @@ const EventCard = ({ event, eventHasStarted, onBookClick, onEventDeleted, onEdit
   };
 
   const addSeats = async (id) => {
+    // Ask the admin-only endpoint to increase capacity, then refresh the listing.
     try {
       const response = await fetch(
         `${import.meta.env.VITE_API_URL}/events/${id}/add-seats`,
@@ -92,10 +95,10 @@ const EventCard = ({ event, eventHasStarted, onBookClick, onEventDeleted, onEdit
 
 
   return (
-    // 1. Make outer card `relative` so the popup centers over the entire card
+    // Establish a positioning context for the inline add-seats popup.
     <div className="relative group bg-[#191b28] rounded-xl overflow-hidden border border-slate-800/90 hover:border-purple-500/60 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-purple-950/40 flex flex-col justify-between">
       
-      {/* 2. Background wrapper blurs smoothly when seatDiv is true */}
+      {/* Dim and disable the card underneath the add-seats popup. */}
       <div
         className={`flex flex-col justify-between h-full transition-all duration-200 ${
           seatDiv ? "blur-sm pointer-events-none select-none opacity-60" : ""
@@ -199,6 +202,7 @@ const EventCard = ({ event, eventHasStarted, onBookClick, onEventDeleted, onEdit
                 <Pencil className="w-3.5 h-3.5" />
               </button>
               <button
+              disabled={eventHasStarted}
                 type="button"
                 onClick={async () => {
                   const confirmed = await showConfirm(
@@ -209,8 +213,8 @@ const EventCard = ({ event, eventHasStarted, onBookClick, onEventDeleted, onEdit
                     await deleteEvents(event._id);
                   }
                 }}
-                title="Delete Event"
-                className="p-2 rounded-lg bg-[#232638] hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 border border-slate-700/70 transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"
+                title={eventHasStarted ? "Cannot delete an event after it starts" : "Delete Event"}
+                className="p-2 rounded-lg bg-[#232638] hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 border disabled:cursor-not-allowed  border-slate-700/70 transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
@@ -219,7 +223,7 @@ const EventCard = ({ event, eventHasStarted, onBookClick, onEventDeleted, onEdit
         </div>
       </div>
 
-      {/* 3. Centered Sharp Popup Overlay */}
+      {/* Inline seat editor shown only while the admin is adding capacity. */}
       {seatDiv && (
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-56 rounded-xl bg-[#1c1e2d] border border-purple-500/50 p-4 shadow-2xl shadow-black/80">
           <div className="flex items-center justify-between mb-3">

@@ -11,6 +11,7 @@ let mongoServer;
 let adminCookie;
 let userCookie;
 
+// Keep event dates relative to the test run so date filters remain deterministic.
 const futureDate = (days = 10) =>
   new Date(Date.now() + days * 86400000).toISOString();
 

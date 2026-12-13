@@ -1,3 +1,4 @@
+// Prevents unauthenticated users from entering pages nested under this route.
 import React from "react";
 import { useAuth } from "../context/AuthContext";
 import { Navigate, Outlet, useNavigate } from "react-router-dom";
