@@ -6,6 +6,7 @@ import {
   DollarSign,
   ChevronDown,
 } from "lucide-react";
+import { API_URL } from "../config/api";
 
 // Collects optional filters and replaces the homepage event list with API results.
 export default function HeroSearch({ onSearchResults, onClearFilters }) {
@@ -21,7 +22,7 @@ export default function HeroSearch({ onSearchResults, onClearFilters }) {
     try {
       const query = params.toString();
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/events/search${query ? `?${query}` : ""}`,
+        `${API_URL}/events/search${query ? `?${query}` : ""}`,
         { method: "GET", credentials: "include" },
       );
       const data = await response.json();

@@ -6,6 +6,7 @@ import BookingModal from '../components/BookingModal';
 import MyBookingsDrawer from '../components/MyBookingsDrawer';
 import AdminEventModal from '../components/AdminEventModal';
 import UpdateEvent from '../components/UpdateEvent';
+import { API_URL } from '../config/api';
 
 const DUMMY_CATEGORIES = ['All', 'Concert', 'Conference', 'Sports', 'Theatre'];
 
@@ -32,7 +33,7 @@ export default function Homepage() {
   const fetchEvents = async () => {
     // Load the full event collection; filtering and past-event ordering happen below.
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/events`, {
+      const response = await fetch(`${API_URL}/events`, {
         method: 'GET',
         credentials: 'include',
       });

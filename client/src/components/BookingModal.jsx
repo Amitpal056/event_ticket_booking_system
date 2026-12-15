@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { X, Minus, Plus } from "lucide-react";
 import { usePopup } from "../context/usePopup";
+import { API_URL } from "../config/api";
 
 // Lets the user choose a ticket quantity and submits the booking to the server.
 const BookingModal = ({ isOpen, event, onClose }) => {
@@ -11,7 +12,7 @@ const BookingModal = ({ isOpen, event, onClose }) => {
   const bookEvent = async (id) => {
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/events/${id}/book`,
+        `${API_URL}/events/${id}/book`,
         {
           method: "POST",
           credentials: "include",

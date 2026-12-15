@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { usePopup } from "../context/usePopup";
+import { API_URL } from "../config/api";
 
 const DUMMY_IMAGES = {
   concert:
@@ -43,7 +44,7 @@ const EventCard = ({ event, eventHasStarted, onBookClick, onEventDeleted, onEdit
     // Delete is confirmed by the caller before this request reaches the API.
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/events/${id}`,
+        `${API_URL}/events/${id}`,
         {
           method: "DELETE",
           credentials: "include",
@@ -68,7 +69,7 @@ const EventCard = ({ event, eventHasStarted, onBookClick, onEventDeleted, onEdit
     // Ask the admin-only endpoint to increase capacity, then refresh the listing.
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/events/${id}/add-seats`,
+        `${API_URL}/events/${id}/add-seats`,
         {
           method: "POST",
           credentials: "include",

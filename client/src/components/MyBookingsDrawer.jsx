@@ -1,6 +1,7 @@
 import {useEffect, useState} from "react";
 import { X } from "lucide-react";
 import { usePopup } from "../context/usePopup";
+import { API_URL } from "../config/api";
 
 // Loads the current user's bookings and supports cancellation before event start.
 const MyBookingsDrawer = ({ isOpen, onClose }) => {
@@ -27,7 +28,7 @@ const MyBookingsDrawer = ({ isOpen, onClose }) => {
     // Load only the current user's bookings through the authenticated endpoint.
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/bookings/me`,
+        `${API_URL}/bookings/me`,
         {
           method: "GET",
           credentials: "include"
@@ -49,7 +50,7 @@ const MyBookingsDrawer = ({ isOpen, onClose }) => {
     // The server verifies ownership and event timing before cancelling.
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/bookings/${id}/cancel`,
+        `${API_URL}/bookings/${id}/cancel`,
         {
           method: "POST",
           credentials: "include",

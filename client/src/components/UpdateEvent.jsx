@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { X, ChevronDown } from "lucide-react";
 import { usePopup } from "../context/usePopup";
+import { API_URL } from "../config/api";
 
 const today = new Date().toISOString().split("T")[0];
 
@@ -16,7 +17,7 @@ const UpdateEvent = ({ event, isOpen, onClose, eventHasStarted = false }) => {
   const addEvents = async (events) => {
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/events/${event._id}`,
+        `${API_URL}/events/${event._id}`,
         {
           method: "PUT",
           credentials: "include",

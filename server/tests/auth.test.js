@@ -53,6 +53,27 @@ describe("POST /auth/register", () => {
     expect(response.body.user.email).toBe(validUser.email);
   });
 
+  test("sets cross-site cookie attributes in production", async () => {
+    const originalEnvironment = process.env.ENVIRONMENT;
+    process.env.ENVIRONMENT = "production";
+
+    try {
+      const response = await request(app)
+        .post("/auth/register")
+        .send(validUser);
+
+      expect(response.statusCode).toBe(201);
+      expect(response.headers["set-cookie"][0]).toContain("SameSite=None");
+      expect(response.headers["set-cookie"][0]).toContain("Secure");
+    } finally {
+      if (originalEnvironment === undefined) {
+        delete process.env.ENVIRONMENT;
+      } else {
+        process.env.ENVIRONMENT = originalEnvironment;
+      }
+    }
+  });
+
   // TEST 2: Missing fields
   test("should reject registration if required fields are missing", async () => {
     const response = await request(app)

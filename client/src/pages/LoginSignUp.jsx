@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
+import { API_URL } from "../config/api";
 import { useNavigate } from "react-router-dom";
 import { Eye, EyeClosed } from "lucide-react";
 import { useEffect } from "react";
@@ -26,7 +27,7 @@ const LoginSignUp = () => {
     try {
       // Send the credentials as JSON and include cookies for the session response.
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/auth/register`,
+        `${API_URL}/auth/register`,
         {
           method: "POST",
           body: JSON.stringify(user),
@@ -61,7 +62,7 @@ const LoginSignUp = () => {
     try {
       // Send the credentials as JSON and include cookies for the session response.
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/auth/login`,
+        `${API_URL}/auth/login`,
         {
           method: "POST",
           body: JSON.stringify(user),
